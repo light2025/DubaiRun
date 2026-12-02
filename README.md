@@ -53,7 +53,8 @@ All the 3D lives in the `<script type="module">` at the bottom of `site/d-900/in
 
 ## Deploying
 
-Vercel is connected to this repository (Root Directory: `site`). Every push to `main` deploys automatically.
+Vercel is connected to this repository. `vercel.json` tells it to publish the `site/` folder as-is (no build step).
+Every push to `main` deploys automatically.
 
 ## Credits and licences
 
