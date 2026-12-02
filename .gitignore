@@ -1,0 +1,8 @@
+# local tooling and caches
+.claude/settings.local.json
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.vercel/
+node_modules/

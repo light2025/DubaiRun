@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dubai Fitness Challenge · 900 minutes</title>
+<meta name="description" content="30 minutes a day for 30 days is 900 minutes. An interactive look back at Dubai Fitness Challenge 2026: Dubai Ride, Dubai Run, Dubai Stand Up Paddle and Dubai Yoga.">
+<meta name="theme-color" content="#05060a">
+<meta property="og:title" content="Dubai Fitness Challenge · 900 minutes">
+<link rel="icon" href="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/logos/dfc-logo-180x75-new.svg?iar=0">
+<link href="../assets/fonts/d-900.css" rel="stylesheet">
+<script type="importmap">
+{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}
+</script>
+<script src="../vendor/gsap.min.js"></script>
+<script src="../vendor/ScrollTrigger.min.js"></script>
+<script src="../vendor/lenis.min.js"></script>
+<style>
+:root{--bg:#05060a;--text:#eef1f4;--dim:#8b93a1;--cy:#00beff;--gr:#54f20a;--grad:linear-gradient(90deg,#00beff,#54f20a);
+  --d:"Unbounded",system-ui,sans-serif;--f:"Inter",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{background:var(--bg);color:var(--text);font:400 16px/1.6 var(--f);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;width:100%;height:100%;object-fit:cover}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.lab{font:500 11px/1.4 var(--f);letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+p,li,input,dd{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none}
+/* WebGL stage */
+/* background: the official hero film, dimmed and tinted so the dots stay the hero */
+.bgv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(.34) saturate(.6) contrast(1.05) blur(1.5px);transform:scale(1.04)}
+.bgtint{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,6,10,.62) 0%,rgba(5,6,10,.42) 45%,rgba(5,6,10,.82) 100%),radial-gradient(80% 70% at 60% 50%,rgba(0,60,90,.18),transparent 70%)}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(5,6,10,.85))}
+
+/* preloader */
+.pre{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;transition:opacity .9s,visibility .9s}
+.pre.done{opacity:0;visibility:hidden}
+.pre b{font:300 clamp(64px,12vw,180px)/1 var(--d);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.pre .lab{display:block;text-align:center;margin-top:14px}
+
+/* chrome */
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px 32px}
+header img{height:36px;width:auto}
+header nav{display:flex;gap:6px;padding:6px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px)}
+header nav a{padding:8px 16px;border-radius:99px;font-size:13px;color:#c9ced6;transition:background .3s,color .3s}
+header nav a:hover,header nav a.on{background:rgba(255,255,255,.1);color:#fff}
+.hud{position:fixed;right:32px;bottom:28px;z-index:20;text-align:right;font:400 12px var(--f)}
+.hud b{display:block;font:300 34px/1 var(--d);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hud .bar{width:160px;height:2px;background:rgba(255,255,255,.12);margin:10px 0 0 auto;overflow:hidden}
+.hud .bar i{display:block;height:100%;width:0;background:var(--grad)}
+.hint{position:fixed;left:32px;bottom:28px;z-index:20;display:flex;align-items:center;gap:10px;transition:opacity .5s}
+.hint i{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.3);position:relative}
+.hint i::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--gr);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(.4);opacity:.5}}
+
+/* cursor */
+.cur,.ring{position:fixed;left:0;top:0;pointer-events:none;z-index:90;border-radius:50%}
+.cur{width:6px;height:6px;margin:-3px;background:#fff}
+.ring{width:38px;height:38px;margin:-19px;border:1px solid rgba(255,255,255,.45);display:grid;place-items:center;transition:width .35s,height .35s,margin .35s,background .35s,border-color .35s}
+.ring span{font:600 10px var(--f);letter-spacing:.14em;text-transform:uppercase;color:#05060a;opacity:0;transition:opacity .2s}
+.ring.big{width:86px;height:86px;margin:-43px;background:var(--gr);border-color:var(--gr)}
+.ring.big span{opacity:1}
+@media (hover:none),(pointer:coarse){.cur,.ring{display:none}}
+
+/* content */
+main{position:relative;z-index:10}
+.ch{min-height:130vh;display:flex;align-items:center;padding:0 6vw;pointer-events:none}
+.ch>*{pointer-events:auto}
+.ch.r{justify-content:flex-end}
+.hero{min-height:100vh;align-items:flex-end;padding-bottom:16vh}
+.hero h1{font:300 clamp(64px,11vw,190px)/.86 var(--d);letter-spacing:-.05em}
+.hero h1 b{font-weight:800}
+.hero p{max-width:40ch;color:#c9ced6;font-size:18px;margin:28px 0 30px}
+.split .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
+.split .c{display:inline-block;will-change:transform}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:99px;font:600 14px var(--f);border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04);backdrop-filter:blur(10px);will-change:transform}
+.btn.p{background:#fff;color:#05060a;border-color:#fff}
+
+.card{width:min(420px,33vw);padding:30px;border-radius:24px;background:rgba(10,12,18,.55);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(18px);transform-style:preserve-3d;will-change:transform}
+.card .ph{aspect-ratio:16/10;border-radius:14px;overflow:hidden;margin-bottom:24px;transform:translateZ(30px)}
+.card .ph img{transform:scale(1.1);transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.card:hover .ph img{transform:scale(1.02)}
+.card h2{font:400 clamp(34px,3.6vw,54px)/1 var(--d);letter-spacing:-.04em;margin:12px 0 14px}
+.card p{color:#c2c8d1}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.08);border-radius:14px;overflow:hidden;margin:22px 0}
+.facts div{background:rgba(10,12,18,.9);padding:14px 16px}
+.facts b{display:block;font:400 24px/1.1 var(--d);letter-spacing:-.03em}
+.go{display:inline-flex;align-items:center;gap:10px;font-weight:600}
+.go i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#05060a;font-style:normal;transition:transform .3s}
+.go:hover i{transform:rotate(-45deg)}
+
+.finale{min-height:150vh;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding-bottom:12vh}
+.finale h2{font:300 clamp(40px,5vw,80px)/1 var(--d);letter-spacing:-.04em}
+.finale form{display:flex;gap:8px;margin:28px auto 0;padding:6px;border-radius:99px;background:rgba(10,12,18,.6);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px);width:min(460px,100%)}
+.finale input{flex:1;min-width:0;background:none;border:0;color:#fff;font:400 16px var(--f);padding:0 18px}
+.finale input::placeholder{color:#7d8592}
+.finale button{border:0;border-radius:99px;padding:14px 22px;background:var(--grad);color:#05060a;font:600 14px var(--f);cursor:pointer}
+.guides{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:44px;list-style:none}
+.guides a{display:block;padding:10px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.12);font-size:14px;color:#c9ced6;background:rgba(10,12,18,.5);backdrop-filter:blur(10px);transition:border-color .3s,color .3s}
+.guides a:hover{border-color:var(--gr);color:#fff}
+.partners{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;list-style:none;margin-top:44px}
+.partners a{display:grid;place-items:center;width:132px;height:70px;border-radius:14px;background:#f1f3f5;padding:12px}
+.partners img{max-height:44px;max-width:100%;width:auto;height:auto}
+footer{position:relative;z-index:10;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:24px 32px;color:var(--dim);font-size:13px;border-top:1px solid rgba(255,255,255,.07);background:rgba(5,6,10,.7)}
+
+@media (max-width:900px){
+  header nav{display:none}
+  header{padding:16px 20px}
+  /* phones: each section opens on its 3D formation (top of screen), the card follows below */
+  .ch,.ch.r{flex-direction:column;align-items:stretch;justify-content:flex-end;min-height:auto;padding:64vh 16px 14vh}
+  .hero{min-height:100svh;padding:0 18px 14vh}
+  .finale{padding-top:56vh}
+  .card{width:100%;padding:22px}
+  .hud{right:18px;bottom:18px}.hud .bar{width:110px}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="pre" id="pre" aria-hidden="true"><div><b id="preN">000</b><span class="lab">minutes loading</span></div></div>
+<video class="bgv" id="bgv" autoplay muted loop playsinline preload="auto" aria-hidden="true" poster="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/2026/dji-20261122071022-0406-d-edit.jpg?iar=0&cw=1600&ch=900&q=70">
+  <source src="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/dubai-fitness-challenge/videos/dfc-cover-video-1.mp4" type="video/mp4">
+</video>
+<div class="bgtint" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<header>
+  <a href="#top" data-cursor="Top"><img src="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/logos/dfc-logo-180x75-new.svg?iar=0" alt="Dubai Fitness Challenge"></a>
+  <nav aria-label="Main" id="nav">
+    <a href="#ride">Ride</a><a href="#run">Run</a><a href="#sup">Paddle</a><a href="#yoga">Yoga</a><a href="#notify">2027</a>
+  </nav>
+  <a class="lab" href="https://www.dubaifitnesschallenge.com/ar/" lang="ar" style="color:#fff">عربي</a>
+</header>
+<div class="hud" aria-hidden="true"><span class="lab">Minute</span><b id="min">000</b><span class="lab">of 900</span><div class="bar"><i id="bar"></i></div></div>
+<div class="hint lab" id="hint" aria-hidden="true"><i></i>Press and hold to scatter</div>
+
+<main id="top">
+  <section class="ch hero" data-form="0" aria-label="Introduction">
+    <div>
+      <p class="lab">Dubai Fitness Challenge · 2026 · Complete</p>
+      <h1 class="split"><b>900</b> minutes.</h1>
+      <p>30 minutes a day, for 30 days. Every point of light is someone who moved with the city. Thank you, Dubai.</p>
+      <div class="btns"><a class="btn p mag" href="#ride" data-cursor="Go">Explore the minutes ↓</a><a class="btn mag" href="#notify" data-cursor="2027">Notify me for 2027</a></div>
+    </div>
+  </section>
+
+  <section class="ch" id="ride" data-form="1" aria-label="Dubai Ride">
+    <article class="card tilt">
+      <div class="ph"><img src="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/2026/dubai-ride-2026-7.jpg?iar=0&cw=960&ch=600&q=80" alt="Cyclists on a car-free Sheikh Zayed Road" loading="lazy"></div>
+      <span class="lab">01 · Presented by DP World</span>
+      <h2 class="split">Dubai Ride</h2>
+      <p>Thousands of cyclists ride the city's most iconic roads car-free at dawn, past the Museum of the Future, Dubai Water Canal, Burj Khalifa and Dubai Opera.</p>
+      <div class="facts"><div><b>12 km</b><span class="lab">Sheikh Zayed Rd</span></div><div><b>4 km</b><span class="lab">Downtown family</span></div></div>
+      <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-ride" data-cursor="Open"><i>→</i>Event page</a>
+    </article>
+  </section>
+
+  <section class="ch" id="run" data-form="2" aria-label="Dubai Run">
+    <article class="card tilt">
+      <div class="ph"><img src="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/2026/dji-20261122071022-0406-d-edit.jpg?iar=0&cw=960&ch=600&q=80" alt="Aerial view of runners filling Sheikh Zayed Road" loading="lazy"></div>
+      <span class="lab">02 · Sheikh Zayed Road · Free</span>
+      <h2 class="split">Dubai Run</h2>
+      <p>The world's largest fun run turns the heart of the city into one giant running track, open to all ages and abilities.</p>
+      <div class="facts"><div><b>10 km</b><span class="lab">Sheikh Zayed Rd</span></div><div><b>5 km</b><span class="lab">Downtown family</span></div></div>
+      <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-run" data-cursor="Open"><i>→</i>Event page</a>
+    </article>
+  </section>
+
+  <section class="ch r" id="sup" data-form="3" aria-label="Dubai Stand Up Paddle">
+    <article class="card tilt">
+      <div class="ph"><img src="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/2026/medium-dfc-26-dubai-stand-up-paddle-10.jpg?iar=0&cw=960&ch=600&q=80" alt="Paddleboarders on Hatta Dam" loading="lazy"></div>
+      <span class="lab">03 · Presented by RTA</span>
+      <h2 class="split">Dubai Paddle</h2>
+      <p>Two days of free activities on Hatta Dam, framed by mountains: coached SUP, yoga on the water, an open challenge and kayaking.</p>
+      <div class="facts"><div><b>2 days</b><span class="lab">On the water</span></div><div><b>Hatta</b><span class="lab">Dam</span></div></div>
+      <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-sup" data-cursor="Open"><i>→</i>Event page</a>
+    </article>
+  </section>
+
+  <section class="ch r" id="yoga" data-form="4" aria-label="Dubai Yoga">
+    <article class="card tilt">
+      <div class="ph"><img src="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/2026/large-dfc-26-dubai-yoga-22.jpg?iar=0&cw=960&ch=600&q=80" alt="Group yoga session at sunrise" loading="lazy"></div>
+      <span class="lab">04 · Presented by MHERO</span>
+      <h2 class="split">Dubai Yoga</h2>
+      <p>Dubai's biggest sunrise yoga session. Expert-led yoga, guided breathwork and a sound bath, for beginners and experienced yogis alike.</p>
+      <div class="facts"><div><b>Sunrise</b><span class="lab">Session</span></div><div><b>All</b><span class="lab">Levels</span></div></div>
+      <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-yoga" data-cursor="Open"><i>→</i>Event page</a>
+    </article>
+  </section>
+
+  <section class="ch finale" id="notify" data-form="5" aria-label="2027">
+    <div>
+      <h2 class="split">See you next year.</h2>
+      <!-- shortcut: concept form, not wired to a backend; connect to the real mailing list before launch -->
+      <form onsubmit="event.preventDefault();this.querySelector('button').textContent='You\'re in'">
+        <label class="sr" for="em">Email address</label>
+        <input id="em" type="email" required placeholder="Email for 2027 registration" autocomplete="email">
+        <button type="submit" data-cursor="Join">Notify me</button>
+      </form>
+      <ul class="guides">
+        <li><a href="https://www.dubaifitnesschallenge.com/en/articles/how-to-start-and-stick-to-a-running-routine">Start a running routine</a></li>
+        <li><a href="https://www.dubaifitnesschallenge.com/en/articles/cycling-in-dubai-your-go-to-guide">Cycling in Dubai</a></li>
+        <li><a href="https://www.dubaifitnesschallenge.com/en/articles/standup-paddleboarding-a-beginners-guide">Paddleboarding for beginners</a></li>
+        <li><a href="https://www.dubaifitnesschallenge.com/en/articles/five-types-of-yoga-in-dubai">Five types of yoga</a></li>
+      </ul>
+      <ul class="partners" aria-label="Presenting partners">
+        <li><a href="https://www.dubaifitnesschallenge.com/en/partners/dp-world"><img src="https://www.dubaifitnesschallenge.com/-/media/dubai-fitness-challenge/logos/partner-logos/dfc-commercial-logo-dp-world.png?iar=0&cw=296&ch=172&q=75" alt="DP World"></a></li>
+        <li><a href="https://www.dm.gov.ae/"><img src="https://www.dubaifitnesschallenge.com/-/media/dubai-fitness-challenge/logos/partner-logos/dfc-commercial-logo-dubai-municipality.svg?iar=0&cw=340&ch=160&q=75" alt="Dubai Municipality"></a></li>
+        <li><a href="https://www.dubaifitnesschallenge.com/en/partners/mhero"><img src="https://www.dubaifitnesschallenge.com/-/media/dubai-fitness-challenge/logos/partner-logos/dfc-commercial-logo-m-hero-1.svg?iar=0&cw=340&ch=160&q=75" alt="MHERO"></a></li>
+        <li><a href="https://www.rta.ae/"><img src="https://www.dubaifitnesschallenge.com/-/media/dubai-fitness-challenge/logos/partner-logos/dfc-commercial-logo-rta.svg?iar=0&cw=340&ch=160&q=75" alt="Roads and Transport Authority"></a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer><span>Dubai Fitness Challenge · Concept “900” · Not the official site</span><a href="https://www.dubaifitnesschallenge.com/en/">Official site →</a></footer>
+<div class="cur" id="cur" aria-hidden="true"></div><div class="ring" id="ring" aria-hidden="true"><span id="ringT"></span></div>
+
+<script>
+// ---------- UI layer (works even if WebGL fails) ----------
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+// split headings into word/char spans for staggered reveals
+document.querySelectorAll('.split').forEach(el => {
+  const walk = n => [...n.childNodes].forEach(c => {
+    if (c.nodeType === 3) {
+      const f = document.createDocumentFragment();
+      c.textContent.split(/(\s+)/).forEach(w => {
+        if (!w) return;
+        if (/^\s+$/.test(w)) { f.append(w); return; }
+        const ws = document.createElement('span'); ws.className = 'w';
+        [...w].forEach(ch => { const s = document.createElement('span'); s.className = 'c'; s.textContent = ch; ws.append(s); });
+        f.append(ws);
+      });
+      c.replaceWith(f);
+    } else walk(c);
+  });
+  el.setAttribute('aria-label', el.textContent); walk(el);
+  el.querySelectorAll('.w').forEach(w => w.setAttribute('aria-hidden', 'true'));
+});
+
+// smooth scroll + scroll-triggered reveals
+let lenis = null;
+if (window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+  if (window.Lenis && !reduce) {
+    lenis = new Lenis({ lerp: .09 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+    document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); lenis.scrollTo(a.getAttribute('href'), { duration: 1.6 }); }));
+  }
+  if (!reduce) {
+    document.querySelectorAll('.split').forEach(el => gsap.from(el.querySelectorAll('.c'), {
+      yPercent: 115, rotate: 6, duration: 1.1, ease: 'expo.out', stagger: .025,
+      scrollTrigger: { trigger: el, start: 'top 88%' } }));
+    document.querySelectorAll('.card').forEach(c => gsap.from(c, {
+      y: 120, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: c, start: 'top 90%' } }));
+    gsap.from('.hero .lab, .hero p, .hero .btns', { y: 30, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: .1, delay: 1.4 });
+  }
+}
+
+// custom cursor with contextual label
+const cur = document.getElementById('cur'), ring = document.getElementById('ring'), ringT = document.getElementById('ringT');
+let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
+addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
+addEventListener('pointerover', e => {
+  const t = e.target.closest('[data-cursor],a,button');
+  ring.classList.toggle('big', !!t); ringT.textContent = t ? (t.dataset.cursor || 'Open') : '';
+});
+(function cursorLoop() {
+  rx += (mx - rx) * .16; ry += (my - ry) * .16;
+  cur.style.transform = `translate(${mx}px,${my}px)`; ring.style.transform = `translate(${rx}px,${ry}px)`;
+  requestAnimationFrame(cursorLoop);
+})();
+
+// magnetic buttons + 3D tilt cards
+if (fine && !reduce) {
+  document.querySelectorAll('.mag').forEach(b => {
+    b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .3}px,${(e.clientY - r.top - r.height / 2) * .4}px)`; });
+    b.addEventListener('pointerleave', () => { b.style.transition = 'transform .5s cubic-bezier(.2,.7,.2,1)'; b.style.transform = ''; setTimeout(() => b.style.transition = '', 500); });
+  });
+  document.querySelectorAll('.tilt').forEach(c => {
+    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 8}deg)`; });
+    c.addEventListener('pointerleave', () => { c.style.transition = 'transform .7s cubic-bezier(.2,.7,.2,1)'; c.style.transform = ''; setTimeout(() => c.style.transition = '', 700); });
+  });
+}
+
+// preloader counts the minutes in
+const pre = document.getElementById('pre'), preN = document.getElementById('preN');
+const t0 = performance.now();
+const preTick = () => {
+  const k = Math.min((performance.now() - t0) / 1300, 1), v = Math.round(900 * (1 - (1 - k) ** 3));
+  preN.textContent = String(v).padStart(3, '0');
+  if (k < 1) setTimeout(preTick, 16); else pre.classList.add('done');
+};
+preTick();
+
+// HUD: minute counter + active nav follow scroll
+const minEl = document.getElementById('min'), barEl = document.getElementById('bar'), hint = document.getElementById('hint');
+const navLinks = [...document.querySelectorAll('#nav a')];
+const onScroll = () => {
+  const p = Math.min(scrollY / (document.documentElement.scrollHeight - innerHeight), 1);
+  minEl.textContent = String(Math.round(p * 900)).padStart(3, '0'); barEl.style.width = p * 100 + '%';
+  hint.style.opacity = scrollY > innerHeight * .5 ? 0 : 1;
+  const mid = scrollY + innerHeight / 2;
+  navLinks.forEach(a => { const s = document.querySelector(a.getAttribute('href')); a.classList.toggle('on', s.offsetTop <= mid && s.offsetTop + s.offsetHeight > mid); });
+};
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+</script>
+
+<script type="module">
+// ---------- WebGL layer: glowing 3D dots that become crowds of people ----------
+import * as THREE from 'three';
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('gl');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+catch (e) { canvas.remove(); throw e; }   // no WebGL: the HTML page still works on its own
+const mobile = () => innerWidth < 900;
+const N = mobile() ? 9000 : 18000;   // dot budget, fixed at load so every scene can morph into every other
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.setClearColor(0x000000, 0);   // transparent: the dimmed hero video shows through
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .1, 200);
+camera.position.set(0, 9, 14);
+
+// ---------- the dots: soft glowing sprites with a bright core ----------
+const geo = new THREE.BufferGeometry();
+const POS = new Float32Array(N * 3), COL = new Float32Array(N * 3), SIZE = new Float32Array(N);
+geo.setAttribute('position', new THREE.BufferAttribute(POS, 3).setUsage(THREE.DynamicDrawUsage));
+geo.setAttribute('aColor', new THREE.BufferAttribute(COL, 3));
+geo.setAttribute('aSize', new THREE.BufferAttribute(SIZE, 1).setUsage(THREE.DynamicDrawUsage));
+const cA = new THREE.Color('#00beff'), cB = new THREE.Color('#54f20a'), col = new THREE.Color();
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+for (let i = 0; i < N; i++) {
+  col.copy(cA).lerp(cB, (i / N + rnd() * .12) % 1).multiplyScalar(.85 + rnd() * .3);
+  COL[i * 3] = col.r; COL[i * 3 + 1] = col.g; COL[i * 3 + 2] = col.b;
+}
+const projScale = () => innerHeight * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+const mat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { uSize: { value: .05 }, uScale: { value: projScale() } },
+  vertexShader: `attribute float aSize; attribute vec3 aColor; uniform float uSize; uniform float uScale;
+    varying vec3 vC; varying float vF;
+    void main(){
+      vec4 mv = modelViewMatrix * vec4(position, 1.);
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = max(1.5, uSize * aSize * uScale / -mv.z);
+      vC = aColor; vF = smoothstep(44., 9., -mv.z);   // distant dots fade like fog
+    }`,
+  fragmentShader: `varying vec3 vC; varying float vF;
+    void main(){
+      float d = length(gl_PointCoord - .5); if (d > .5) discard;
+      float halo = exp(-d * d * 16.), core = smoothstep(.2, 0., d);
+      gl_FragColor = vec4((vC * halo * 1.45 + vec3(core) * .6) * vF, halo * vF);
+    }`,
+});
+scene.add(new THREE.Points(geo, mat));
+
+// ---------- body toolkit: parts sampled into dots, posed by joints every frame ----------
+// part kinds: cap = capsule between two joints, ball = sphere at a joint, ring = wheel, spoke, oval = flat disc (board)
+const V = (x = 0, y = 0, z = 0) => [x, y, z];
+const BODY = [
+  { k: 'cap', a: 'pelvis', b: 'chest', r: .14, w: .25, flat: .7 },
+  { k: 'ball', a: 'head', r: .11, w: .13 },
+  { k: 'cap', a: 'chest', b: 'head', r: .05, w: .02 },
+  { k: 'cap', a: 'shL', b: 'shR', r: .06, w: .04 },
+  { k: 'cap', a: 'hipL', b: 'hipR', r: .08, w: .03 },
+  { k: 'cap', a: 'shL', b: 'elL', r: .048, w: .05 }, { k: 'cap', a: 'elL', b: 'hL', r: .04, w: .045 },
+  { k: 'cap', a: 'shR', b: 'elR', r: .048, w: .05 }, { k: 'cap', a: 'elR', b: 'hR', r: .04, w: .045 },
+  { k: 'cap', a: 'hipL', b: 'knL', r: .07, w: .08 }, { k: 'cap', a: 'knL', b: 'ftL', r: .052, w: .07 },
+  { k: 'cap', a: 'hipR', b: 'knR', r: .07, w: .08 }, { k: 'cap', a: 'knR', b: 'ftR', r: .052, w: .07 },
+];
+const scaleW = (parts, s) => parts.map(p => ({ ...p, w: p.w * s }));
+const BIKE = [
+  { k: 'ring', a: 'R', r: .34, w: .12 }, { k: 'ring', a: 'F', r: .34, w: .12 },
+  { k: 'spoke', a: 'R', r: .34, w: .025 }, { k: 'spoke', a: 'F', r: .34, w: .025 },
+  ...[['R', 'BB'], ['BB', 'S'], ['S', 'R'], ['S', 'H'], ['H', 'BB'], ['H', 'F'], ['H', 'Hb']].map(([a, b]) => ({ k: 'cap', a, b, r: .018, w: .03 })),
+];
+const PADDLE = [{ k: 'cap', a: 'P0', b: 'P1', r: .02, w: .06 }, { k: 'cap', a: 'P1', b: 'P2', r: .07, w: .05, flat: .25 }];
+const BOARD = [{ k: 'oval', a: 'BD', rx: 1.05, rz: .27, w: .32 }];
+
+function template(parts, n) {   // fixed per-dot recipe: which part, where on it
+  const tot = parts.reduce((s, p) => s + p.w, 0), raw = parts.map(p => p.w / tot * n), cnt = raw.map(Math.floor);
+  let rem = n - cnt.reduce((s, v) => s + v, 0);
+  raw.map((v, i) => [v - cnt[i], i]).sort((x, y) => y[0] - x[0]).slice(0, rem).forEach(([, i]) => cnt[i]++);
+  const dots = [];
+  parts.forEach((p, pi) => { for (let q = 0; q < cnt[pi]; q++) {
+    const ang = rnd() * Math.PI * 2;
+    if (p.k === 'ball') { const u = rnd() * 2 - 1, s = Math.sqrt(1 - u * u); dots.push([pi, 0, Math.cos(ang) * s, u, Math.sin(ang) * s]); }
+    else if (p.k === 'oval') { const rr = Math.sqrt(rnd()); dots.push([pi, 0, Math.cos(ang) * rr, Math.sin(ang) * rr, 0]); }
+    else if (p.k === 'ring') dots.push([pi, q / cnt[pi], (rnd() - .5) * .04, (rnd() - .5) * .04, 0]);
+    else if (p.k === 'spoke') dots.push([pi, rnd(), q % 4, 0, 0]);
+    else dots.push([pi, rnd() * 1.08 - .04, Math.cos(ang), Math.sin(ang), 0]);
+  } });
+  return { parts, dots };
+}
+
+// write one posed figure into the position buffer
+const _u = [0, 0, 0], _n1 = [0, 0, 0], _n2 = [0, 0, 0];
+function placeFigure(tpl, J, o, j, ox, oy, oz, yaw) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), P = tpl.parts;
+  const put = (x, y, z) => { o[j * 3] = ox + x * cy - z * sy; o[j * 3 + 1] = oy + y; o[j * 3 + 2] = oz + x * sy + z * cy; j++; };
+  const frames = P.map(p => {   // per part: endpoints and a local frame (computed once per figure, not per dot)
+    if (p.k !== 'cap') return null;
+    const A = J[p.a], B = J[p.b], d = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], L = Math.hypot(...d) || 1e-6;
+    const u = [d[0] / L, d[1] / L, d[2] / L], ref = Math.abs(u[1]) < .9 ? [0, 1, 0] : [1, 0, 0];
+    let n1 = [u[1] * ref[2] - u[2] * ref[1], u[2] * ref[0] - u[0] * ref[2], u[0] * ref[1] - u[1] * ref[0]];
+    const l1 = Math.hypot(...n1); n1 = n1.map(v => v / l1);
+    const n2 = [u[1] * n1[2] - u[2] * n1[1], u[2] * n1[0] - u[0] * n1[2], u[0] * n1[1] - u[1] * n1[0]];
+    return { A, d, n1, n2 };
+  });
+  for (const [pi, t, a, b, c] of tpl.dots) {
+    const p = P[pi];
+    if (p.k === 'cap') {
+      const F = frames[pi], r = p.r * (1 - .18 * t), f = p.flat || 1;
+      put(F.A[0] + F.d[0] * t + (F.n1[0] * a * f + F.n2[0] * b) * r,
+          F.A[1] + F.d[1] * t + (F.n1[1] * a * f + F.n2[1] * b) * r,
+          F.A[2] + F.d[2] * t + (F.n1[2] * a * f + F.n2[2] * b) * r);
+    } else if (p.k === 'ball') { const c0 = J[p.a]; put(c0[0] + a * p.r, c0[1] + b * p.r * 1.12, c0[2] + c * p.r * .9); }
+    else if (p.k === 'ring') { const c0 = J[p.a], g = t * Math.PI * 2 + J.rot; put(c0[0] + Math.cos(g) * (p.r + a), c0[1] + Math.sin(g) * (p.r + a), c0[2] + b); }
+    else if (p.k === 'spoke') { const c0 = J[p.a], g = J.rot + a * Math.PI / 2; put(c0[0] + Math.cos(g) * p.r * t, c0[1] + Math.sin(g) * p.r * t, c0[2]); }
+    else if (p.k === 'oval') { const c0 = J[p.a]; put(c0[0] + a * p.rx, c0[1], c0[2] + b * p.rz); }
+  }
+  return j;
+}
+function ik(h, f, l1, l2) {   // knee position in the side plane, bending forward (+x)
+  const dx = f[0] - h[0], dy = f[1] - h[1], d = Math.min(Math.hypot(dx, dy), l1 + l2 - 1e-3);
+  const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), hh = Math.sqrt(Math.max(l1 * l1 - a * a, 0)), ux = dx / d, uy = dy / d;
+  return V(h[0] + ux * a - uy * hh, h[1] + uy * a + ux * hh, h[2]);
+}
+const mid = (a, b, dx = 0, dy = 0) => V((a[0] + b[0]) / 2 + dx, (a[1] + b[1]) / 2 + dy, (a[2] + b[2]) / 2);
+
+// ---------- poses (x = forward, y = up, z = the figure's right) ----------
+function runPose(t, ph) {
+  const w = t * 7.2 + ph, bob = Math.abs(Math.sin(w)) * .05, lean = .16;
+  const pelvis = V(0, .98 + bob, 0), chest = V(Math.sin(lean) * .52, .98 + bob + Math.cos(lean) * .52, 0), head = V(chest[0] + .07, chest[1] + .23, 0);
+  const shL = V(chest[0] - .02, chest[1] - .04, -.17), shR = V(chest[0] - .02, chest[1] - .04, .17), hipL = V(0, pelvis[1], -.09), hipR = V(0, pelvis[1], .09);
+  // stance: foot moves back while low (cos<0); swing: knee folds while the leg comes forward (cos>0)
+  const leg = (o, hip) => { const th = Math.sin(w + o) * .7, kn = V(hip[0] + Math.sin(th) * .46, hip[1] - Math.cos(th) * .46, hip[2]);
+    const t2 = th - (.2 + 1.35 * Math.max(0, Math.cos(w + o))), ft = V(kn[0] + Math.sin(t2) * .46, Math.max(.04, kn[1] - Math.cos(t2) * .46), hip[2]); return [kn, ft]; };
+  const arm = (o, sh) => { const a = -Math.sin(w + o) * .75, el = V(sh[0] + Math.sin(a) * .29, sh[1] - Math.cos(a) * .29, sh[2]);
+    return [el, V(el[0] + Math.sin(a + 1.55) * .26, el[1] - Math.cos(a + 1.55) * .26, sh[2] * .75)]; };
+  const [knL, ftL] = leg(0, hipL), [knR, ftR] = leg(Math.PI, hipR), [elL, hL] = arm(0, shL), [elR, hR] = arm(Math.PI, shR);
+  return { pelvis, chest, head, shL, shR, hipL, hipR, knL, ftL, knR, ftR, elL, hL, elR, hR };
+}
+function ridePose(t, ph) {
+  const w = t * 5.2 + ph, crank = -w;   // pedals and wheels turn clockwise when riding toward +x
+  const R = V(-.6, .34, 0), F = V(.6, .34, 0), BB = V(-.05, .3, 0), S = V(-.22, .9, 0), H = V(.42, .9, 0), Hb = V(.5, 1, 0);
+  const pelvis = V(-.22, 1, 0), chest = V(.17, 1.38, 0), head = V(.32, 1.57, 0);
+  const shL = V(.15, 1.36, -.17), shR = V(.15, 1.36, .17), hL = V(.5, 1, -.2), hR = V(.5, 1, .2);
+  const hipL = V(-.22, 1, -.09), hipR = V(-.22, 1, .09);
+  const pL = V(BB[0] + Math.cos(crank) * .17, BB[1] + Math.sin(crank) * .17, -.1), pR = V(BB[0] - Math.cos(crank) * .17, BB[1] - Math.sin(crank) * .17, .1);
+  return { R, F, BB, S, H, Hb, rot: crank * 1.7, pelvis, chest, head, shL, shR, hL, hR, elL: mid(shL, hL, -.05, -.07), elR: mid(shR, hR, -.05, -.07),
+    hipL, hipR, knL: ik(hipL, pL, .46, .46), ftL: pL, knR: ik(hipR, pR, .46, .46), ftR: pR };
+}
+function paddlePose(t, ph) {
+  const w = t * 1.8 + ph, twist = Math.sin(w) * .05;
+  const pelvis = V(0, .92, 0), chest = V(.1 + twist, 1.42, 0), head = V(.15 + twist, 1.64, 0);
+  const shL = V(chest[0], 1.4, -.17), shR = V(chest[0], 1.4, .17);
+  const T = V(.12 + Math.cos(w) * .18, 1.62, .1), b = .32 + .42 * Math.sin(w), dir = [Math.sin(b), -Math.cos(b), .14];
+  const P1 = V(T[0] + dir[0] * 1.72, T[1] + dir[1] * 1.72, T[2] + dir[2] * 1.72), P2 = V(P1[0] + dir[0] * .34, P1[1] + dir[1] * .34, P1[2] + dir[2] * .34);
+  const hR = V(T[0] + dir[0] * .62, T[1] + dir[1] * .62, T[2] + dir[2] * .62);
+  return { pelvis, chest, head, shL, shR, hL: T, hR, elL: mid(shL, T, -.06, -.04), elR: mid(shR, hR, -.04, -.06),
+    hipL: V(0, .92, -.1), hipR: V(0, .92, .1), knL: V(.07, .5, -.12), ftL: V(0, .06, -.15), knR: V(.07, .5, .12), ftR: V(0, .06, .15),
+    P0: T, P1, P2, BD: V(0, .02, 0) };
+}
+// yoga flow (front view: x = lateral, z toward the camera): arms up -> warrior II -> tree, then round again
+const Y = (o) => ({ pelvis: V(0, .95), chest: V(0, 1.47), head: V(0, 1.7), shL: V(-.17, 1.45), shR: V(.17, 1.45), hipL: V(-.09, .95), hipR: V(.09, .95), ...o });
+const YP = [
+  Y({ elL: V(-.21, 1.75), hL: V(-.07, 2.02), elR: V(.21, 1.75), hR: V(.07, 2.02), knL: V(-.1, .5), ftL: V(-.1, .04), knR: V(.1, .5), ftR: V(.1, .04) }),
+  Y({ pelvis: V(0, .8), chest: V(0, 1.32), head: V(0, 1.55), shL: V(-.17, 1.3), shR: V(.17, 1.3), hipL: V(-.1, .8), hipR: V(.1, .8),
+      elL: V(-.46, 1.31), hL: V(-.74, 1.32), elR: V(.46, 1.31), hR: V(.74, 1.32), knL: V(-.48, .46), ftL: V(-.6, .04), knR: V(.42, .44), ftR: V(.76, .04) }),
+  Y({ elL: V(-.27, 1.7), hL: V(-.02, 1.96), elR: V(.27, 1.7), hR: V(.02, 1.96), knL: V(-.09, .5), ftL: V(-.09, .04), knR: V(.46, .62), ftR: V(.04, .6, .05) }),
+];
+function yogaPose(t, ph) {
+  const s = ((t * .32 + ph) % 3 + 3) % 3, i = Math.floor(s), f = THREE.MathUtils.smoothstep(s - i, .55, 1), A = YP[i], B = YP[(i + 1) % 3], J = {};
+  for (const key in A) J[key] = [A[key][0] + (B[key][0] - A[key][0]) * f, A[key][1] + (B[key][1] - A[key][1]) * f + Math.sin(t * 1.3 + ph) * .006, (A[key][2] || 0) + ((B[key][2] || 0) - (A[key][2] || 0)) * f];
+  return J;
+}
+
+// ---------- crowds ----------
+const PER = { run: 300, ride: 520, paddle: 340, yoga: 300 };
+const T_RUN = template(BODY, PER.run), T_RIDE = template([...scaleW(BODY, .6), ...BIKE], PER.ride);
+const T_PAD = template([...scaleW(BODY, .76), ...PADDLE, ...BOARD], PER.paddle), T_YOGA = template(BODY, PER.yoga);
+const jit = () => (rnd() - .5);
+function crowd(count, cols, dx, dz, stagger) {
+  const out = []; const rows = Math.ceil(count / cols);
+  for (let i = 0; i < count; i++) { const c = i % cols, r = Math.floor(i / cols);
+    out.push({ x: (c - (cols - 1) / 2) * dx + (r % 2) * stagger + jit() * dx * .35, z: (r - (rows - 1) / 2) * dz + jit() * dz * .3, ph: rnd() * 6.28, s: .94 + rnd() * .12 }); }
+  return out;
+}
+const nRide = Math.floor(N * .9 / PER.ride), nRun = Math.floor(N * .88 / PER.run), nPad = Math.floor(N * .5 / PER.paddle), nYoga = Math.floor(N * .84 / PER.yoga);
+const RIDERS = crowd(nRide, mobile() ? 4 : 8, 2.15, 1.55, 1.05), RUNNERS = crowd(nRun, mobile() ? 6 : 10, 1.05, .95, .5);
+const PADDLERS = crowd(nPad, mobile() ? 4 : 7, 1.75, 1.3, .85), YOGIS = crowd(nYoga, mobile() ? 5 : 8, 1.25, 1.45, .62);
+YOGIS.forEach((g, i) => { g.ph = (i % 8) * .22 + Math.floor(i / 8) * .35; g.x += 0; });   // a wave travels through the class
+
+function fillCrowd(list, tpl, pose, o, s, t, j, yawJit = 0) {
+  for (const g of list) {
+    const J = pose(t, g.ph); if (g.s !== 1) for (const k in J) if (Array.isArray(J[k])) J[k] = J[k].map(v => v * g.s);
+    const j0 = j; j = placeFigure(tpl, J, o, j, g.x, 0, g.z, yawJit * Math.sin(g.ph * 3));
+    for (let q = j0; q < j; q++) s[q] = 1;
+  }
+  return j;
+}
+function fillRoad(o, s, j, t, speed, width) {   // dashed lane lines streaming past: the crowd is moving forward
+  for (let k = 0; j < N; j++, k++) {
+    const lane = k % 6, u = ((k / 6) * .09 - t * speed) % 20;
+    o[j * 3] = (u < 0 ? u + 20 : u) - 10; o[j * 3 + 1] = 0; o[j * 3 + 2] = (lane - 2.5) * width; s[j] = .55;
+  }
+}
+const wave = (x, z, t) => Math.sin(x * .8 + t * 1.3) * .08 + Math.cos(z * 1.1 + t) * .06;
+
+// sample text into points (finale)
+function sampleText(str, width) {
+  const c = document.createElement('canvas'), W = 900, H = 300; c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '900 260px Arial Black, Arial, sans-serif'; x.fillText(str, W / 2, H / 2);
+  const d = x.getImageData(0, 0, W, H).data, pts = [];
+  for (let y = 0; y < H; y += 2) for (let xx = 0; xx < W; xx += 2) if (d[(y * W + xx) * 4 + 3] > 128) pts.push([(xx - W / 2) / W * width, -(y - H / 2) / W * width]);
+  for (let i = pts.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pts[i], pts[j]] = [pts[j], pts[i]]; }
+  return Array.from({ length: N }, (_, i) => pts[i % pts.length]);
+}
+const Y27 = sampleText('2027', 12);
+const GX = mobile() ? 100 : 150, GZ = Math.floor(N / GX), GS = 10.5 / GX;
+
+// ---------- scenes: each writes N positions into o and per-dot size multipliers into s ----------
+const FORMS = [
+  { w: 10.5, h: 6, cam: [0, 9, 13], ly: 0, size: .085, hero: true, fill(o, s, t) {   // the 900-minute field, now a sea of dots
+      for (let i = 0; i < N; i++) { const gx = i % GX, gz = Math.floor(i / GX), x = (gx - GX / 2) * GS, z = (gz - GZ / 2) * GS;
+        o[i * 3] = x; o[i * 3 + 1] = Math.sin(x * 1.2 + t) * Math.cos(z * 1.05 + t * .8) * .35; o[i * 3 + 2] = z; s[i] = 1; } } },
+  { w: 21, h: 8, cam: [7.5, 4.6, 10], ly: .7, size: .066, fill(o, s, t) { fillRoad(o, s, fillCrowd(RIDERS, T_RIDE, ridePose, o, s, t, 0), t, 6, 1.4); } },
+  { w: 17, h: 7, cam: [7, 3.8, 10], ly: .8, size: .066, fill(o, s, t) { fillRoad(o, s, fillCrowd(RUNNERS, T_RUN, runPose, o, s, t, 0), t, 3.4, 1.1); } },
+  { w: 14.5, h: 5.6, cam: [0, 4.2, 11], ly: .6, size: .07, fill(o, s, t) {
+      let j = 0;
+      for (const g of PADDLERS) {   // paddlers ride the swell
+        const J = paddlePose(t, g.ph), y = wave(g.x, g.z, t) + .02, j0 = j;
+        j = placeFigure(T_PAD, J, o, j, g.x, y, g.z, Math.sin(g.ph * 3) * .12);
+        for (let q = j0; q < j; q++) s[q] = 1;
+      }
+      const left = N - j, cols = Math.round(Math.sqrt(left * 2.2)), rows = Math.ceil(left / cols);
+      for (let k = 0; j < N; j++, k++) { const gx = k % cols, gz = Math.floor(k / cols), x = (gx / cols - .5) * 13, z = (gz / rows - .5) * 6.5;
+        o[j * 3] = x; o[j * 3 + 1] = wave(x, z, t) - .06; o[j * 3 + 2] = z; s[j] = .3; } } },
+  { w: 13, h: 7.4, cam: [0, 2.6, 13], ly: 1.4, size: .062, fill(o, s, t) {
+      let j = fillCrowd(YOGIS, T_YOGA, yogaPose, o, s, t, 0);
+      for (let k = 0, m = N - j; j < N; j++, k++) {   // a slow sun ring rising behind the class
+        const g = k / m * Math.PI * 2 + t * .08, rr = 3.6 + (k % 3) * .07;
+        o[j * 3] = Math.cos(g) * rr; o[j * 3 + 1] = 2.3 + Math.sin(g) * rr; o[j * 3 + 2] = -7; s[j] = .8;
+      } } },
+  { w: 12, h: 4.6, cam: [0, 1.5, 15], ly: 0, size: .045, fill(o, s, t) {
+      for (let i = 0; i < N; i++) { const p = Y27[i]; o[i * 3] = p[0]; o[i * 3 + 1] = p[1] + Math.sin(t * 1.5 + i) * .03; o[i * 3 + 2] = Math.sin(t + i) * .15; s[i] = 1; } } },
+];
+// screen position (fractions) of each scene, so it stays in the free half, clear of the cards
+const PX = [.6, .7, .7, .3, .3, .5], PY = [.5, .5, .5, .52, .5, .3];
+const bufA = new Float32Array(N * 3), bufB = new Float32Array(N * 3), sclA = new Float32Array(N), sclB = new Float32Array(N);
+const dirs = new Float32Array(N * 3);
+for (let i = 0; i < N; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(.6 + rnd()); dirs[i * 3] = v.x; dirs[i * 3 + 1] = v.y; dirs[i * 3 + 2] = v.z; }
+
+function fit(k) {   // scale so the scene fills its free area of the screen
+  const f = FORMS[k];
+  if (f.hero && !mobile()) return 1;
+  const d = Math.hypot(...f.cam), vh = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), vw = vh * camera.aspect;
+  const fw = mobile() ? .92 : (k === 5 ? .66 : .6), fh = mobile() ? (f.hero ? .24 : .42) : .86;
+  return Math.min(1.7, fw * vw / f.w, fh * vh / f.h);
+}
+
+// section positions are measured once (and when the layout changes), not every frame
+const secs = [...document.querySelectorAll('[data-form]')];
+let secBox = [];
+const measureSecs = () => { secBox = secs.map(s => [s.getBoundingClientRect().top + scrollY, s.offsetHeight]); };
+measureSecs(); addEventListener('load', measureSecs); addEventListener('resize', measureSecs);
+new ResizeObserver(measureSecs).observe(document.body);
+function formIndex() {
+  const y = scrollY + innerHeight / 2;
+  for (let k = 0; k < secs.length; k++) {
+    const [top, h] = secBox[k];
+    if (y < top + h || k === secs.length - 1) {
+      const f = Math.min(Math.max((y - top) / h, 0), 1);
+      return k + (k < secs.length - 1 ? THREE.MathUtils.smoothstep(f, .55, 1) : 0);
+    }
+  }
+  return 0;
+}
+
+// pointer: repel + press-and-hold scatter
+const ndc = new THREE.Vector2(9, 9), ray = new THREE.Raycaster(), plane = new THREE.Plane(), hit = new THREE.Vector3();
+let pressing = false, scatter = 0;
+const par = { x: 0, y: 0 };
+addEventListener('pointermove', e => { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); par.x = ndc.x; par.y = ndc.y; });
+addEventListener('pointerdown', e => { if (!e.target.closest('a,button,input,.card,form')) { pressing = true; e.preventDefault(); } });   // preventDefault: no text selection while holding
+addEventListener('pointerup', () => pressing = false);
+addEventListener('pointercancel', () => pressing = false);
+
+const look = new THREE.Vector3(), lookT = new THREE.Vector3(), camT = new THREE.Vector3(), camDir = new THREE.Vector3();
+const clock = new THREE.Clock(), lerp = THREE.MathUtils.lerp, sstep = THREE.MathUtils.smoothstep;
+let t = 0, vx = .5, vy = .5;
+
+function frame() {
+  requestAnimationFrame(frame);
+  if (!innerWidth || !innerHeight) return;   // zero-size (hidden) viewport: skip
+  const dt = Math.min(clock.getDelta(), .05);
+  if (!reduce) t += dt;
+  const fi = formIndex(), a = Math.floor(fi), b = Math.min(a + 1, FORMS.length - 1), blend = fi - a;
+  const A = FORMS[a], B = FORMS[b], e = sstep(blend, 0, 1);
+
+  // camera + screen placement (view offset keeps each scene in its free half)
+  lookT.set(0, lerp(A.ly, B.ly, e), 0); look.lerp(lookT, .06);
+  camT.set(lerp(A.cam[0], B.cam[0], e) + par.x * .8, lerp(A.cam[1], B.cam[1], e) + par.y * .5, lerp(A.cam[2], B.cam[2], e)).add(look);
+  camera.position.lerp(camT, .05); camera.lookAt(look);
+  const px = mobile() ? .5 : lerp(PX[a], PX[b], e), py = mobile() ? lerp(a === 0 ? .17 : .3, b === 0 ? .17 : .3, e) : lerp(PY[a], PY[b], e);
+  vx += (px - vx) * .06; vy += (py - vy) * .06;
+  camera.setViewOffset(innerWidth, innerHeight, (.5 - vx) * innerWidth, (.5 - vy) * innerHeight, innerWidth, innerHeight);
+
+  camera.getWorldDirection(camDir); plane.setFromNormalAndCoplanarPoint(camDir, look);
+  ray.setFromCamera(ndc, camera); const hasHit = ray.ray.intersectPlane(plane, hit);
+  scatter += ((pressing ? 1 : 0) - scatter) * (pressing ? .08 : .05);
+
+  A.fill(bufA, sclA, t); if (b !== a) B.fill(bufB, sclB, t);
+  const sA = fit(a), sB = fit(b), lyA = A.ly, lyB = B.ly, P = b === a ? bufA : bufB, S = b === a ? sclA : sclB;
+  mat.uniforms.uSize.value = lerp(A.size * sA, B.size * sB, e);
+  for (let i = 0; i < N; i++) {
+    const lb = b === a ? 0 : sstep(blend * 1.4 - (i / N) * .4, 0, 1);   // staggered morph: figures assemble one after another
+    const i3 = i * 3;
+    // each scene is scaled around its own centre so it stays put while it grows or shrinks
+    let x = lerp(bufA[i3] * sA, P[i3] * sB, lb);
+    let y = lerp(lyA + (bufA[i3 + 1] - lyA) * sA, lyB + (P[i3 + 1] - lyB) * sB, lb);
+    let z = lerp(bufA[i3 + 2] * sA, P[i3 + 2] * sB, lb);
+    if (scatter > .001) { x += dirs[i3] * scatter * 7; y += dirs[i3 + 1] * scatter * 7; z += dirs[i3 + 2] * scatter * 7; }
+    if (hasHit) {
+      const dx = x - hit.x, dy = y - hit.y, dz = z - hit.z, d = dx * dx + dy * dy + dz * dz;
+      if (d < 2.56 && d > 1e-6) { const dd = Math.sqrt(d), k = (1.6 - dd) / dd * .5; x += dx * k; y += dy * k; z += dz * k; }
+    }
+    POS[i3] = x; POS[i3 + 1] = y; POS[i3 + 2] = z;
+    SIZE[i] = lerp(sclA[i], S[i], lb) * (1 + scatter * .5);
+  }
+  geo.attributes.position.needsUpdate = true; geo.attributes.aSize.needsUpdate = true;
+  renderer.render(scene, camera);
+}
+geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4);   // positions change every frame: skip per-frame bounds
+frame();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); mat.uniforms.uScale.value = projScale();
+});
+</script>
+</body>
+</html>

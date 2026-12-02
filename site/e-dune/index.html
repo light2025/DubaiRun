@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dubai Fitness Challenge · Dune</title>
+<meta name="description" content="Follow the route of Dubai Fitness Challenge 2026 across the desert: Dubai Ride, Dubai Run, Dubai Stand Up Paddle and Dubai Yoga, four lights on the horizon.">
+<meta name="theme-color" content="#f1d3b8">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Dubai Fitness Challenge · Dune">
+<link rel="icon" href="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/logos/dfc-logo-180x75-new.svg?iar=0">
+<link href="../assets/fonts/e-dune.css" rel="stylesheet">
+<script type="importmap">
+{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}
+</script>
+<script src="../vendor/gsap.min.js"></script>
+<script src="../vendor/ScrollTrigger.min.js"></script>
+<script src="../vendor/lenis.min.js"></script>
+<style>
+:root{--ink:#2a2420;--dim:#6e625a;--line:rgba(42,36,32,.12);--top:#c7b7cc;--hor:#f1d3b8;--d:"Sora",system-ui,sans-serif;--f:"Inter",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{background:var(--hor);color:var(--ink);font:400 16px/1.6 var(--f);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+p,li,input,dd{-webkit-user-select:text;user-select:text}
+img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.k{font:500 11px/1.4 var(--f);letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+
+/* sky (colours driven from JS so they match the 3D fog exactly) */
+.sky{position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,var(--top) 0%,var(--hor) 62%,var(--hor) 100%)}
+.sun{position:fixed;left:50%;top:44%;width:46vmax;height:46vmax;margin:-23vmax;border-radius:50%;z-index:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,244,226,.95) 0,rgba(255,226,196,.55) 18%,rgba(255,214,180,0) 60%)}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:block}
+.grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+header{position:fixed;inset:0 0 auto;z-index:40;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:22px 34px}
+header img{height:34px;width:auto}
+header nav{display:flex;gap:4px;padding:5px;border-radius:99px;background:rgba(255,250,244,.45);border:1px solid rgba(255,255,255,.6);backdrop-filter:blur(14px)}
+header nav a{padding:8px 15px;border-radius:99px;font-size:13px;font-weight:500;transition:background .3s}
+header nav a:hover,header nav a.on{background:rgba(255,250,244,.85)}
+header .r{justify-self:end;font-weight:600}
+
+/* beacon labels, positioned over the 3D beacons */
+.bl{position:fixed;left:0;top:0;z-index:5;pointer-events:none;white-space:nowrap;transform:translate(-50%,-100%);transition:opacity .4s}
+.bl div{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:99px;background:rgba(255,250,244,.7);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7);font-size:13px;font-weight:500}
+.bl b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff6ea;font:600 11px var(--f)}
+.bl::after{content:"";display:block;width:1px;height:34px;margin:0 auto;background:linear-gradient(var(--ink),transparent);opacity:.4}
+
+.cur{position:fixed;left:0;top:0;z-index:90;pointer-events:none;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--ink);transition:width .3s,height .3s,margin .3s,background .3s}
+.cur.big{width:60px;height:60px;margin:-30px;background:rgba(42,36,32,.12)}
+@media (hover:none),(pointer:coarse){.cur{display:none}}
+
+main{position:relative;z-index:10}
+.s{min-height:150vh;display:flex;align-items:center;padding:0 7vw;pointer-events:none}
+.s>*{pointer-events:auto}
+.s.r{justify-content:flex-end}
+.hero{min-height:100vh;align-items:flex-end;padding-bottom:12vh}
+.hero h1{font:200 clamp(54px,7.6vw,136px)/.95 var(--d);letter-spacing:-.045em}
+.hero h1 b{font-weight:600}
+.hero p{max-width:40ch;font-size:18px;color:#4a3f38;margin:24px 0 28px}
+.hint{display:flex;align-items:center;gap:12px}
+.hint i{width:1px;height:46px;background:linear-gradient(var(--ink),transparent);animation:drop 2.2s ease-in-out infinite;transform-origin:top}
+@keyframes drop{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.split .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
+.split .c{display:inline-block}
+
+.card{width:min(430px,34vw);border-radius:28px;padding:14px 14px 26px;background:rgba(255,250,244,.66);border:1px solid rgba(255,255,255,.75);
+  backdrop-filter:blur(22px) saturate(1.1);box-shadow:0 40px 90px -40px rgba(80,50,40,.35)}
+.card .ph{aspect-ratio:16/11;border-radius:18px;overflow:hidden}
+.card .ph img{transform:scale(1.1);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.card:hover .ph img{transform:scale(1.02)}
+.card .in{padding:20px 10px 0}
+.card h2{font:300 clamp(36px,3.4vw,54px)/1 var(--d);letter-spacing:-.04em;margin:10px 0 12px}
+.card p{color:#4a3f38;font-size:15px}
+.card dl{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:14px;overflow:hidden;margin:18px 0}
+.card dl div{background:rgba(255,250,244,.85);padding:12px 14px}
+.card dt{font:500 10px var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.card dd{font:400 22px/1.2 var(--d);letter-spacing:-.02em;margin-top:4px}
+.go{display:inline-flex;align-items:center;gap:10px;font-weight:600}
+.go i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff6ea;font-style:normal;transition:transform .4s}
+.go:hover i{transform:translateX(4px)}
+
+.fin{min-height:170vh;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:0 6vw 10vh}
+.fin h2{font:200 clamp(48px,7vw,120px)/.95 var(--d);letter-spacing:-.045em}
+.fin h2 b{font-weight:600}
+.fin form{display:flex;gap:8px;margin:28px auto 0;padding:6px;border-radius:99px;background:rgba(255,250,244,.7);border:1px solid rgba(255,255,255,.8);backdrop-filter:blur(14px);width:min(460px,100%)}
+.fin input{flex:1;min-width:0;border:0;background:none;font:500 16px var(--f);padding:0 18px;color:var(--ink)}
+.fin button{border:0;border-radius:99px;padding:14px 22px;background:var(--ink);color:#fff6ea;font:600 14px var(--f);cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:34px;list-style:none}
+.chips a{display:block;padding:9px 16px;border-radius:99px;background:rgba(255,250,244,.55);border:1px solid rgba(255,255,255,.7);font-size:14px;font-weight:500;backdrop-filter:blur(10px);transition:background .3s}
+.chips a:hover{background:rgba(255,250,244,.95)}
+.partners{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;list-style:none;margin-top:34px}
+.partners a{display:grid;place-items:center;width:128px;height:66px;border-radius:16px;background:rgba(255,250,244,.8);padding:12px}
+.partners img{max-height:40px;max-width:100%;width:auto;height:auto;mix-blend-mode:multiply}
+footer{position:relative;z-index:10;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:22px 34px;font-size:13px;color:var(--dim);background:rgba(241,211,184,.6);backdrop-filter:blur(10px)}
+
+@media (max-width:900px){
+  header{grid-template-columns:1fr auto;padding:16px 18px}header nav{display:none}
+  .s,.s.r{flex-direction:column;align-items:stretch;justify-content:flex-end;min-height:auto;padding:70vh 16px 14vh}
+  .hero{min-height:100svh;padding:0 18px 10vh}
+  .fin{padding-top:60vh}
+  .card{width:100%}
+  .bl div{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="sky" id="sky" aria-hidden="true"></div><div class="sun" id="sun" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div>
+<div id="labels" aria-hidden="true"></div>
+
+<header>
+  <a href="#top"><img src="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/logos/dfc-logo-180x75-new.svg?iar=0" alt="Dubai Fitness Challenge"></a>
+  <nav aria-label="Main" id="nav"><a href="#ride">Ride</a><a href="#run">Run</a><a href="#sup">Paddle</a><a href="#yoga">Yoga</a><a href="#notify">2027</a></nav>
+  <a class="r" href="https://www.dubaifitnesschallenge.com/ar/" lang="ar">عربي</a>
+</header>
+
+<main id="top">
+  <section class="s hero" data-s="0" aria-label="Introduction">
+    <div>
+      <p class="k">Dubai Fitness Challenge · 2026 · Complete</p>
+      <h1 class="split">Thirty days, <b>one horizon.</b></h1>
+      <p>Follow the route of the 2026 challenge across the sand. Four events, four lights on the horizon. Hold anywhere to call the wind.</p>
+      <div class="hint k"><i></i>Scroll to set off</div>
+    </div>
+  </section>
+
+  <section class="s" id="ride" data-s="1" aria-label="Dubai Ride">
+    <article class="card">
+      <div class="ph"><img src="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/2026/dubai-ride-2026-7.jpg?iar=0&cw=880&ch=605&q=80" alt="Cyclists on a car-free Sheikh Zayed Road" loading="lazy"></div>
+      <div class="in"><span class="k">01 · Presented by DP World</span><h2 class="split">Dubai Ride</h2>
+        <p>Thousands of cyclists ride the city's most iconic roads car-free at dawn, past the Museum of the Future, Dubai Water Canal, Burj Khalifa and Dubai Opera.</p>
+        <dl><div><dt>Long route</dt><dd>12 km</dd></div><div><dt>Family route</dt><dd>4 km</dd></div></dl>
+        <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-ride"><i>→</i>Event page</a></div>
+    </article>
+  </section>
+
+  <section class="s r" id="run" data-s="2" aria-label="Dubai Run">
+    <article class="card">
+      <div class="ph"><img src="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/2026/dji-20261122071022-0406-d-edit.jpg?iar=0&cw=880&ch=605&q=80" alt="Aerial view of runners filling Sheikh Zayed Road" loading="lazy"></div>
+      <div class="in"><span class="k">02 · Sheikh Zayed Road · Free</span><h2 class="split">Dubai Run</h2>
+        <p>The world's largest fun run turns the heart of the city into one giant running track, open to all ages and abilities.</p>
+        <dl><div><dt>Long route</dt><dd>10 km</dd></div><div><dt>Family route</dt><dd>5 km</dd></div></dl>
+        <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-run"><i>→</i>Event page</a></div>
+    </article>
+  </section>
+
+  <section class="s" id="sup" data-s="3" aria-label="Dubai Stand Up Paddle">
+    <article class="card">
+      <div class="ph"><img src="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/2026/medium-dfc-26-dubai-stand-up-paddle-10.jpg?iar=0&cw=880&ch=605&q=80" alt="Paddleboarders on Hatta Dam" loading="lazy"></div>
+      <div class="in"><span class="k">03 · Presented by RTA</span><h2 class="split">Dubai Paddle</h2>
+        <p>Two days of free activities on Hatta Dam, framed by mountains: coached SUP, yoga on the water, an open challenge and kayaking.</p>
+        <dl><div><dt>Where</dt><dd>Hatta Dam</dd></div><div><dt>Duration</dt><dd>2 days</dd></div></dl>
+        <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-sup"><i>→</i>Event page</a></div>
+    </article>
+  </section>
+
+  <section class="s r" id="yoga" data-s="4" aria-label="Dubai Yoga">
+    <article class="card">
+      <div class="ph"><img src="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/2026/large-dfc-26-dubai-yoga-22.jpg?iar=0&cw=880&ch=605&q=80" alt="Group yoga session at sunrise" loading="lazy"></div>
+      <div class="in"><span class="k">04 · Presented by MHERO</span><h2 class="split">Dubai Yoga</h2>
+        <p>Dubai's biggest sunrise yoga session. Expert-led yoga, guided breathwork and a sound bath, for beginners and experienced yogis alike.</p>
+        <dl><div><dt>When</dt><dd>Sunrise</dd></div><div><dt>Level</dt><dd>All</dd></div></dl>
+        <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-yoga"><i>→</i>Event page</a></div>
+    </article>
+  </section>
+
+  <section class="s fin" id="notify" data-s="5" aria-label="2027">
+    <div>
+      <p class="k">The route continues</p>
+      <h2 class="split">See you on <b>the horizon.</b></h2>
+      <!-- shortcut: concept form, not wired to a backend; connect to the real mailing list before launch -->
+      <form onsubmit="event.preventDefault();this.querySelector('button').textContent='You\'re on the list'">
+        <label class="sr" for="em">Email address</label>
+        <input id="em" type="email" required placeholder="Email for 2027 registration" autocomplete="email">
+        <button type="submit">Notify me</button>
+      </form>
+      <ul class="chips">
+        <li><a href="https://www.dubaifitnesschallenge.com/en/articles/how-to-start-and-stick-to-a-running-routine">Start a running routine</a></li>
+        <li><a href="https://www.dubaifitnesschallenge.com/en/articles/cycling-in-dubai-your-go-to-guide">Cycling in Dubai</a></li>
+        <li><a href="https://www.dubaifitnesschallenge.com/en/articles/standup-paddleboarding-a-beginners-guide">Paddleboarding for beginners</a></li>
+        <li><a href="https://www.dubaifitnesschallenge.com/en/articles/five-types-of-yoga-in-dubai">Five types of yoga</a></li>
+      </ul>
+      <ul class="partners" aria-label="Presenting partners">
+        <li><a href="https://www.dubaifitnesschallenge.com/en/partners/dp-world"><img src="https://www.dubaifitnesschallenge.com/-/media/dubai-fitness-challenge/logos/partner-logos/dfc-commercial-logo-dp-world.png?iar=0&cw=296&ch=172&q=75" alt="DP World"></a></li>
+        <li><a href="https://www.dm.gov.ae/"><img src="https://www.dubaifitnesschallenge.com/-/media/dubai-fitness-challenge/logos/partner-logos/dfc-commercial-logo-dubai-municipality.svg?iar=0&cw=340&ch=160&q=75" alt="Dubai Municipality"></a></li>
+        <li><a href="https://www.dubaifitnesschallenge.com/en/partners/mhero"><img src="https://www.dubaifitnesschallenge.com/-/media/dubai-fitness-challenge/logos/partner-logos/dfc-commercial-logo-m-hero-1.svg?iar=0&cw=340&ch=160&q=75" alt="MHERO"></a></li>
+        <li><a href="https://www.rta.ae/"><img src="https://www.dubaifitnesschallenge.com/-/media/dubai-fitness-challenge/logos/partner-logos/dfc-commercial-logo-rta.svg?iar=0&cw=340&ch=160&q=75" alt="Roads and Transport Authority"></a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer><span>Dubai Fitness Challenge · Concept “Dune” · Not the official site</span><a href="https://www.dubaifitnesschallenge.com/en/">Official site →</a></footer>
+<div class="cur" id="cur" aria-hidden="true"></div>
+
+<script>
+// ---------- UI layer ----------
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.split').forEach(el => {
+  const walk = n => [...n.childNodes].forEach(c => {
+    if (c.nodeType !== 3) return walk(c);
+    const f = document.createDocumentFragment();
+    c.textContent.split(/(\s+)/).forEach(w => {
+      if (!w) return; if (/^\s+$/.test(w)) return f.append(w);
+      const ws = document.createElement('span'); ws.className = 'w'; ws.setAttribute('aria-hidden', 'true');
+      [...w].forEach(ch => { const s = document.createElement('span'); s.className = 'c'; s.textContent = ch; ws.append(s); });
+      f.append(ws);
+    });
+    c.replaceWith(f);
+  });
+  el.setAttribute('aria-label', el.textContent); walk(el);
+});
+if (window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+  if (window.Lenis && !reduce) {
+    const lenis = new Lenis({ lerp: .07 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+    document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); lenis.scrollTo(a.getAttribute('href'), { duration: 2.4 }); }));
+  }
+  if (!reduce) {
+    document.querySelectorAll('.split').forEach(el => gsap.from(el.querySelectorAll('.c'), { yPercent: 110, duration: 1.3, ease: 'expo.out', stagger: .02, scrollTrigger: { trigger: el, start: 'top 88%' } }));
+    document.querySelectorAll('.card').forEach(c => gsap.from(c, { y: 120, opacity: 0, filter: 'blur(12px)', duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: c, start: 'top 92%' } }));
+    gsap.from('.hero .k, .hero p, .hint', { y: 20, opacity: 0, duration: 1.3, ease: 'expo.out', stagger: .1, delay: .5 });
+  }
+}
+const cur = document.getElementById('cur');
+let mx = -99, my = -99, cx = -99, cy = -99;
+addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
+addEventListener('pointerover', e => cur.classList.toggle('big', !!e.target.closest('a,button,input')));
+(function loop() { cx += (mx - cx) * .2; cy += (my - cy) * .2; cur.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(loop); })();
+const links = [...document.querySelectorAll('#nav a')];
+const onScroll = () => { const mid = scrollY + innerHeight / 2; links.forEach(a => { const s = document.querySelector(a.getAttribute('href')); a.classList.toggle('on', s.offsetTop <= mid && s.offsetTop + s.offsetHeight > mid); }); };
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+</script>
+
+<script type="module">
+// ---------- WebGL: a flight over dunes along the challenge route ----------
+import * as THREE from 'three';
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('gl');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { canvas.remove(); throw e; }
+const mobile = () => innerWidth < 900;
+renderer.setPixelRatio(Math.min(devicePixelRatio, mobile() ? 1.5 : 2));
+renderer.setSize(innerWidth, innerHeight);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .1, 400);
+
+// dune height: identical in JS and GLSL so beacons and the route sit on the sand
+const H = (x, z) => 3 * Math.sin(x * .045 + 1.6 * Math.sin(z * .028)) * Math.cos(z * .036 + .5)
+  + 2.4 * (1 - Math.abs(Math.sin(x * .03 + z * .055 + .7)))
+  + 1.1 * Math.sin(x * .11 - z * .07 + 2) * Math.sin(z * .09)
+  + .25 * Math.sin(x * .6 + z * .4) - 2;
+const GLSL_H = `float H(float x,float z){return 3.*sin(x*.045+1.6*sin(z*.028))*cos(z*.036+.5)
+  +2.4*(1.-abs(sin(x*.03+z*.055+.7)))+1.1*sin(x*.11-z*.07+2.)*sin(z*.09)+.25*sin(x*.6+z*.4)-2.;}`;
+
+const terrainMat = new THREE.ShaderMaterial({
+  uniforms: { uFog: { value: new THREE.Color('#f1d3b8').convertLinearToSRGB() },   // shader outputs raw sRGB, so keep uniforms in sRGB
+    uSun: { value: new THREE.Vector3(-.55, .32, -.77).normalize() } },
+  vertexShader: `${GLSL_H}
+    varying vec3 vN; varying vec3 vW; varying float vH;
+    void main(){
+      vec3 p = position; p.y = H(p.x,p.z); vH = p.y;
+      float e = .6;
+      vN = normalize(vec3(H(p.x-e,p.z)-H(p.x+e,p.z), 2.*e, H(p.x,p.z-e)-H(p.x,p.z+e)));
+      vec4 w = modelMatrix*vec4(p,1.); vW = w.xyz;
+      gl_Position = projectionMatrix*viewMatrix*w;
+    }`,
+  fragmentShader: `uniform vec3 uFog; uniform vec3 uSun; varying vec3 vN; varying vec3 vW; varying float vH;
+    void main(){
+      float d = dot(normalize(vN), uSun);
+      vec3 shade = vec3(.70,.62,.69), lit = vec3(.96,.86,.74), glow = vec3(1.,.95,.88);
+      vec3 col = mix(shade, lit, smoothstep(-.25,.7,d));
+      col = mix(col, glow, smoothstep(.75,1.,d)*.6);
+      col *= .97 + .03*sin(vW.x*1.7 + vW.z*2.3 + vH*3.);                 // wind ripples
+      float dist = distance(vW, cameraPosition);
+      float c = abs(fract(vH*.8)-.5);
+      col *= 1. - (1.-smoothstep(0.,.025,c))*.07*(1.-smoothstep(20.,70.,dist)); // faint contour lines up close
+      col = mix(col, uFog, smoothstep(35.,175.,dist));
+      gl_FragColor = vec4(col,1.);
+    }`,
+});
+const tg = new THREE.PlaneGeometry(420, 420, mobile() ? 220 : 340, mobile() ? 220 : 340); tg.rotateX(-Math.PI / 2);
+scene.add(new THREE.Mesh(tg, terrainMat));
+
+// the route: the camera follows it; a glowing line on the sand
+const pathX = z => 6 * Math.sin(z * .02) + 3 * Math.sin(z * .047);
+const Z0 = 150, Z1 = -150;
+const pts = []; for (let z = Z0; z >= Z1; z -= 1) { const x = pathX(z); pts.push(new THREE.Vector3(x, H(x, z) + .28, z)); }
+const routeCurve = new THREE.CatmullRomCurve3(pts);
+const routeGeo = new THREE.TubeGeometry(routeCurve, 900, .11, 6, false);
+const route = new THREE.Mesh(routeGeo, new THREE.MeshBasicMaterial({ color: '#fff7ea', transparent: true, opacity: .95 }));
+scene.add(route);
+const routeIdx = routeGeo.index.count;
+
+// beacons: soft pillars of light rising from the dunes
+const beamMat = c => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  uniforms: { uI: { value: .6 }, uC: { value: new THREE.Color(c).convertLinearToSRGB() } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: 'uniform float uI; uniform vec3 uC; varying vec2 vUv; void main(){ float a=pow(1.-vUv.y,2.2)*smoothstep(0.,.06,vUv.y)*uI; gl_FragColor=vec4(uC*a,a); }' });
+const LABELS = [['01', 'Ride', '12 km · dawn'], ['02', 'Run', '10 km · Sheikh Zayed Rd'], ['03', 'Paddle', 'Hatta Dam'], ['04', 'Yoga', 'Sunrise'], ['27', '2027', 'See you there']];
+const SIDE = [1, -1, 1, -1, 0];   // beacon on the side opposite the card
+const beacons = LABELS.map(([n, t, m], i) => {
+  const g = new THREE.Group();
+  const outer = new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, 70, 24, 1, true), beamMat('#ffe9c9')); outer.position.y = 35;
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, 70, 8, 1, true), beamMat('#fffaf0')); core.position.y = 35;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.6, 1.9, 64), new THREE.MeshBasicMaterial({ color: '#fff6e6', transparent: true, opacity: .8, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = .15;
+  g.add(outer, core, ring); scene.add(g);
+  const el = document.createElement('div'); el.className = 'bl'; el.innerHTML = `<div><b>${n}</b>${t} · ${m}</div>`;
+  document.getElementById('labels').append(el);
+  return { g, outer, core, ring, el, side: SIDE[i] };
+});
+
+// drifting sand
+const PN = mobile() ? 900 : 2200, pGeo = new THREE.BufferGeometry(), pPos = new Float32Array(PN * 3);
+for (let i = 0; i < PN; i++) { pPos[i * 3] = (Math.random() - .5) * 70; pPos[i * 3 + 1] = Math.random() * 12; pPos[i * 3 + 2] = (Math.random() - .5) * 70; }
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+const pMat = new THREE.PointsMaterial({ color: '#fff4e4', size: .09, transparent: true, opacity: .55, depthWrite: false });
+const dust = new THREE.Points(pGeo, pMat); scene.add(dust);
+
+// section palette: sky top / horizon (also the fog colour)
+const PAL = [['#c7b7cc', '#f1d3b8'], ['#c3bfd3', '#f3d9c0'], ['#b5c4d4', '#efdcc8'], ['#a8c0c6', '#e7dccd'], ['#d0bccf', '#f2d5c3'], ['#bba9c4', '#eec7a9']];
+const secs = [...document.querySelectorAll('[data-s]')];
+const progAt = y => Math.min(Math.max(y / (document.documentElement.scrollHeight - innerHeight), 0), 1);
+const camZ = p => Z0 - 12 - p * 252;
+function placeBeacons() {   // each beacon sits ~58 units ahead of where the camera is when its section is centred
+  secs.slice(1).forEach((s, k) => {
+    const [top, h] = secBox[k + 1], p = progAt(top + h / 2 - innerHeight / 2), z = camZ(p) - 58;
+    const x = pathX(z) + beacons[k].side * (mobile() ? 8 : 19);
+    beacons[k].g.position.set(x, H(x, z), z); beacons[k].p = p;
+  });
+}
+// section positions are measured once (and when the layout changes), not every frame
+let secBox = [];
+const measureSecs = () => { secBox = secs.map(s => [s.getBoundingClientRect().top + scrollY, s.offsetHeight]); };
+measureSecs(); addEventListener('load', measureSecs); addEventListener('resize', measureSecs);
+new ResizeObserver(() => { measureSecs(); placeBeacons(); }).observe(document.body);
+function secIndex() {
+  const y = scrollY + innerHeight / 2;
+  for (let k = 0; k < secs.length; k++) { const [top, h] = secBox[k];
+    if (y < top + h || k === secs.length - 1) return k + (k < secs.length - 1 ? THREE.MathUtils.smoothstep((y - top) / h, .6, 1) : 0); }
+  return 0;
+}
+
+const mouse = new THREE.Vector2(); let gust = 0, holding = false;
+addEventListener('pointermove', e => mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1));
+addEventListener('pointerdown', e => { if (!e.target.closest('a,button,input,.card,form')) { holding = true; e.preventDefault(); } });
+addEventListener('pointerup', () => holding = false); addEventListener('pointercancel', () => holding = false);
+
+const camPos = new THREE.Vector3(), look = new THREE.Vector3(), tmp = new THREE.Vector3(), cTop = new THREE.Color(), cHor = new THREE.Color(), c2 = new THREE.Color();
+const sky = document.getElementById('sky').style, sun = document.getElementById('sun');
+const clock = new THREE.Clock(); let t = 0, first = true, smoothP = 0;
+placeBeacons(); addEventListener('load', placeBeacons);
+
+function frame() {
+  if (!innerWidth || !innerHeight) return requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), .05); if (!reduce) t += dt;
+  const p = progAt(scrollY); smoothP += (p - smoothP) * (first ? 1 : .08);
+
+  // camera glides along the route, a little above the sand, swaying with the pointer
+  const z = camZ(smoothP), x = pathX(z), za = z - 16, xa = pathX(za);
+  let ground = -9; for (let k = 0; k <= 28; k += 4) ground = Math.max(ground, H(pathX(z - k), z - k));   // clear the highest sand just ahead
+  camPos.set(x + mouse.x * 1.6, ground + (mobile() ? 5.5 : 4.2) + mouse.y * .8 + Math.sin(t * .6) * .15, z);
+  if (first) camera.position.copy(camPos); else camera.position.lerp(camPos, .08);
+  look.set(xa + mouse.x * 2.2, camPos.y - 1.6 + mouse.y * 1.2, za);   // gaze stays near the horizon
+  camera.lookAt(look);
+  first = false;
+
+  // the route draws itself up to just ahead of the camera
+  routeGeo.setDrawRange(0, Math.floor(routeIdx * Math.min(1, (Z0 - (z - 60)) / (Z0 - Z1)) / 3) * 3);
+
+  // sky + fog colours per section
+  const si = secIndex(), a = Math.floor(si), b = Math.min(a + 1, PAL.length - 1), e = si - a;
+  cTop.set(PAL[a][0]).lerp(c2.set(PAL[b][0]), e); cHor.set(PAL[a][1]).lerp(c2.set(PAL[b][1]), e);
+  sky.setProperty('--top', '#' + cTop.getHexString()); sky.setProperty('--hor', '#' + cHor.getHexString());
+  terrainMat.uniforms.uFog.value.copy(cHor).convertLinearToSRGB();
+  sun.style.transform = `translateY(${-smoothP * 6}vh)`;
+
+  // beacons: the one for the current section burns brightest; labels follow them on screen
+  beacons.forEach((bc, k) => {
+    const near = 1 - Math.min(Math.abs(si - (k + 1)) , 1), pulse = .5 + .5 * Math.sin(t * 2 + k);
+    bc.outer.material.uniforms.uI.value = .12 + near * .22 + pulse * .04;
+    bc.core.material.uniforms.uI.value = .35 + near * .4;
+    bc.ring.scale.setScalar(1 + (t * .5 + k * .3) % 1 * 1.6); bc.ring.material.opacity = .8 * (1 - (t * .5 + k * .3) % 1);
+    tmp.copy(bc.g.position); tmp.y += 9; tmp.project(camera);
+    const dist = camera.position.distanceTo(bc.g.position), vis = tmp.z < 1 && dist < 120 && dist > 6;
+    bc.el.style.opacity = vis ? Math.min(1, (120 - dist) / 40) * (.55 + near * .45) : 0;
+    bc.el.style.transform = `translate(${(tmp.x * .5 + .5) * innerWidth}px,${(-tmp.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`;
+  });
+
+  // wind: sand drifts sideways; hold to raise a gust
+  gust += ((holding ? 1 : 0) - gust) * .05;
+  if (!reduce) {
+    const w = (2 + gust * 16) * dt, P = pGeo.attributes.position.array;
+    for (let i = 0; i < PN; i++) {
+      const i3 = i * 3; P[i3] += w * (1 + (i % 7) * .1); P[i3 + 1] += Math.sin(t + i) * .004 + gust * .01; P[i3 + 2] += w * .3;
+      if (P[i3] > 35) P[i3] -= 70; if (P[i3 + 2] > 35) P[i3 + 2] -= 70; if (P[i3 + 1] > 12) P[i3 + 1] = 0;
+    }
+    pGeo.attributes.position.needsUpdate = true;
+  }
+  dust.position.set(camera.position.x, H(camera.position.x, camera.position.z) - .5, camera.position.z - 20);
+  pMat.opacity = .45 + gust * .4;
+  camera.position.x += (Math.random() - .5) * gust * .06;
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+frame();
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); placeBeacons(); });
+</script>
+</body>
+</html>

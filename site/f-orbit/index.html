@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dubai Fitness Challenge · Orbit</title>
+<meta name="description" content="Turn through Dubai Fitness Challenge 2026: Dubai Ride, Dubai Run, Dubai Stand Up Paddle and Dubai Yoga. Then keep your own 30x30.">
+<meta name="theme-color" content="#14120f">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Dubai Fitness Challenge · Orbit">
+<link rel="icon" href="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/logos/dfc-logo-180x75-new.svg?iar=0">
+<link href="../assets/fonts/f-orbit.css" rel="stylesheet">
+<script src="../vendor/gsap.min.js"></script>
+<script src="../vendor/ScrollTrigger.min.js"></script>
+<script src="../vendor/lenis.min.js"></script>
+<style>
+@property --amb{syntax:'<color>';inherits:true;initial-value:#4d5d70}
+:root{--ink:#14120f;--bone:#ece6db;--dim:#a39b8e;--sand:#cdb995;--line:rgba(236,230,219,.14);
+  --s:"Instrument Serif",Georgia,serif;--f:"Inter Tight",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{background:var(--ink);color:var(--bone);font:400 16px/1.6 var(--f);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+p,li,input,dd{-webkit-user-select:text;user-select:text}
+img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:1px solid var(--sand);outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.k{font:500 11px/1.4 var(--f);letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+
+/* ambient glow takes the colour of the photo in front (registered property, so it fades) */
+.amb{position:fixed;inset:0;z-index:0;pointer-events:none;transition:--amb 1.4s ease;background:
+  radial-gradient(60% 55% at 50% 56%,color-mix(in srgb,var(--amb) 72%,transparent),transparent 72%),
+  radial-gradient(90% 70% at 50% 120%,color-mix(in srgb,var(--amb) 45%,transparent),transparent 70%)}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%,transparent 50%,rgba(10,9,7,.75))}
+
+header{position:fixed;inset:0 0 auto;z-index:40;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:22px 34px}
+header img{height:34px;width:auto;filter:grayscale(1) brightness(2.2) opacity(.9)}
+header nav{display:flex;gap:30px}
+header nav a{color:var(--dim);transition:color .3s}header nav a:hover{color:var(--bone)}
+header .r{justify-self:end;color:var(--bone)}
+
+.cur{position:fixed;left:0;top:0;z-index:90;pointer-events:none;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--sand);transition:width .35s,height .35s,margin .35s,background .35s}
+.cur span{position:absolute;inset:0;display:grid;place-items:center;font:500 10px var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);opacity:0;transition:opacity .2s}
+.cur.big{width:76px;height:76px;margin:-38px;background:rgba(205,185,149,.92)}.cur.big span{opacity:1}
+@media (hover:none),(pointer:coarse){.cur{display:none}}
+
+main{position:relative;z-index:2}
+
+/* ---------- pinned orbit ---------- */
+.orbit{height:520vh;position:relative}
+.stick{position:sticky;top:0;height:100vh;overflow:hidden}
+.ghost{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:italic 400 clamp(160px,26vw,440px)/1 var(--s);letter-spacing:-.03em;white-space:nowrap;
+  color:transparent;-webkit-text-stroke:1px rgba(236,230,219,.13);pointer-events:none}
+.intro{position:absolute;left:34px;top:110px;max-width:440px}
+.intro h1{font:400 clamp(40px,4.4vw,76px)/.95 var(--s);letter-spacing:-.015em;margin-top:14px}
+.intro h1 em{color:var(--sand)}
+.stage{position:absolute;inset:0;perspective:1600px;display:grid;place-items:center;touch-action:pan-y;cursor:grab}
+.stage:active{cursor:grabbing}
+.drum{position:relative;width:var(--pw);height:var(--ph);transform-style:preserve-3d;--pw:min(250px,19vw);--ph:min(350px,42vh);margin-top:-2vh}
+.panel{position:absolute;inset:0;transform-style:preserve-3d;cursor:pointer}
+.frame{position:absolute;inset:0;border-radius:999px 999px 16px 16px;overflow:hidden;background:#221e19;
+  -webkit-box-reflect:below 18px linear-gradient(transparent 62%,rgba(0,0,0,.28));box-shadow:0 40px 80px -30px rgba(0,0,0,.7)}
+.frame img{transform:scale(1.08)}
+/* lens: a pre-blurred copy cross-fades in and a shade dims the panel (opacity only: cheap for the GPU) */
+.frame .soft{position:absolute;inset:0;filter:blur(5px);opacity:0;will-change:opacity}
+.frame .shade{position:absolute;inset:0;background:#000;opacity:0;will-change:opacity}
+.frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(14,12,10,.55));border-radius:inherit}
+.panel .n{position:absolute;left:0;right:0;top:-34px;text-align:center}
+.hud{position:absolute;left:34px;right:34px;bottom:34px;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:30px}
+.hud .idx b{display:block;font:400 54px/1 var(--s);font-variant-numeric:tabular-nums}
+.title{text-align:center;min-width:min(520px,60vw)}
+.title h2{font:400 clamp(42px,4.6vw,78px)/1 var(--s);letter-spacing:-.015em}
+.title h2 em{color:var(--sand)}
+.title p{color:var(--dim);max-width:46ch;margin:8px auto 0;font-size:15px}
+.ctrl{justify-self:end;display:flex;gap:10px;align-items:center}
+.ctrl button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:18px;transition:background .3s,color .3s,border-color .3s}
+.ctrl button:hover{background:var(--bone);color:var(--ink);border-color:var(--bone)}
+.ctrl .open{width:auto;padding:0 22px;border-radius:99px;font-size:13px;font-weight:500;letter-spacing:.04em}
+.prog{position:absolute;left:34px;right:34px;bottom:16px;height:1px;background:var(--line)}
+.prog i{position:absolute;inset:0 auto 0 0;width:0;background:var(--sand)}
+
+/* detail */
+dialog{border:0;padding:0;max-width:none;max-height:none;width:100vw;height:100dvh;background:var(--ink);color:var(--bone)}
+dialog::backdrop{background:var(--ink)}
+.dl{display:grid;grid-template-columns:1fr 1fr;height:100%;align-items:center;gap:6vw;padding:0 7vw}
+.dl .im{height:76vh;border-radius:999px 999px 18px 18px;overflow:hidden}
+.dl h3{font:400 clamp(54px,6vw,110px)/.92 var(--s);letter-spacing:-.02em;margin:14px 0 20px}
+.dl p{color:#cfc7ba;font-size:18px;max-width:42ch}
+.dl dl{display:grid;grid-template-columns:auto 1fr;gap:12px 26px;margin:28px 0;border-top:1px solid var(--line);padding-top:22px;max-width:440px}
+.dl dt{color:var(--dim)}
+.btn{display:inline-flex;align-items:center;gap:12px;padding:15px 24px;border-radius:99px;background:var(--bone);color:var(--ink);font-weight:500}
+.x{position:absolute;top:24px;right:30px;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);font-size:20px;z-index:2}
+.x:hover{background:var(--bone);color:var(--ink)}
+
+/* ---------- personal 30x30 ---------- */
+.track{position:relative;padding:20vh 34px 16vh;max-width:1360px;margin:0 auto;display:grid;grid-template-columns:1fr 1.25fr;gap:7vw;align-items:center}
+.track h2{font:400 clamp(52px,6vw,104px)/.92 var(--s);letter-spacing:-.02em;margin:16px 0 22px}
+.track h2 em{color:var(--sand)}
+.track p{color:#cfc7ba;max-width:40ch;font-size:17px}
+.ring{position:relative;width:220px;height:220px;margin-top:38px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:2}
+.ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--sand);stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.2,.7,.2,1)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font:400 64px/1 var(--s);font-variant-numeric:tabular-nums}
+.reset{margin-top:18px;color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:2px}
+.reset:hover{color:var(--bone)}
+.cal{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;perspective:1000px}
+.day{aspect-ratio:1;position:relative;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.9,.25,1.15)}
+.day:hover{transform:translateZ(18px) rotateX(10deg)}
+.day.on{transform:rotateY(180deg)}
+.day>span{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px;text-align:left}
+.day .fr{border:1px solid var(--line);background:rgba(236,230,219,.025)}
+.day .fr b{font:400 34px/1 var(--s)}
+.day .bk{background:var(--sand);color:var(--ink);transform:rotateY(180deg)}
+.day .bk b{font:italic 400 30px/1 var(--s)}
+.msg{margin-top:20px;font:italic 400 24px var(--s);color:var(--sand);min-height:34px}
+
+/* finale */
+.fin{position:relative;padding:12vh 34px 12vh;text-align:center;border-top:1px solid var(--line)}
+.fin h2{font:400 clamp(60px,9vw,160px)/.9 var(--s);letter-spacing:-.025em}
+.fin h2 em{color:var(--sand)}
+.fin form{display:flex;gap:8px;margin:34px auto 0;padding:6px;border-radius:99px;border:1px solid var(--line);background:rgba(236,230,219,.04);width:min(480px,100%)}
+.fin input{flex:1;min-width:0;border:0;background:none;color:var(--bone);font:400 16px var(--f);padding:0 18px}
+.fin input::placeholder{color:var(--dim)}
+.fin form button{border-radius:99px;padding:14px 22px;background:var(--bone);color:var(--ink);font-weight:500}
+.guides{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:40px;list-style:none}
+.guides a{display:block;padding:9px 16px;border:1px solid var(--line);border-radius:99px;color:#cfc7ba;font-size:14px;transition:.3s}
+.guides a:hover{border-color:var(--sand);color:var(--bone)}
+.partners{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;list-style:none;margin-top:44px}
+.partners a{display:grid;place-items:center;width:128px;height:66px;border-radius:14px;background:#e9e3d8;padding:12px;filter:grayscale(1);opacity:.75;transition:.4s}
+.partners a:hover{filter:none;opacity:1}
+.partners img{max-height:40px;max-width:100%;width:auto;height:auto;mix-blend-mode:multiply}
+footer{position:relative;z-index:2;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:22px 34px;font-size:13px;color:var(--dim);border-top:1px solid var(--line)}
+
+@media (max-width:900px){
+  header{grid-template-columns:1fr auto;padding:16px 18px}header nav{display:none}
+  .intro{left:18px;top:84px;right:18px}
+  .drum{--pw:46vw;--ph:62vw;margin-top:4vh}
+  .hud{left:18px;right:18px;bottom:24px;grid-template-columns:1fr auto}
+  .hud .title{grid-column:1/-1;grid-row:1;min-width:0}.hud .idx b{font-size:38px}
+  .title p{display:none}
+  .prog{left:18px;right:18px}
+  .dl{grid-template-columns:1fr;padding:80px 22px 30px;gap:24px;align-content:start;overflow:auto}.dl .im{height:44vh}
+  .track{grid-template-columns:1fr;padding:12vh 18px}
+  .cal{grid-template-columns:repeat(5,1fr);gap:8px}.day .fr b{font-size:24px}.day small{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="amb" id="amb" aria-hidden="true"></div><div class="vig" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
+<header>
+  <a href="#top"><img src="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/logos/dfc-logo-180x75-new.svg?iar=0" alt="Dubai Fitness Challenge"></a>
+  <nav aria-label="Main" class="k"><a href="#top">Events</a><a href="#track">Your 30x30</a><a href="#notify">2027</a></nav>
+  <a class="k r" href="https://www.dubaifitnesschallenge.com/ar/" lang="ar">عربي</a>
+</header>
+
+<main id="top">
+  <section class="orbit" id="orbit" aria-label="Events and guides">
+    <div class="stick">
+      <div class="ghost" id="ghost" aria-hidden="true">Ride</div>
+      <div class="intro">
+        <p class="k">Dubai Fitness Challenge · 2026 · Complete</p>
+        <h1>Thirty days, <em>in orbit.</em></h1>
+      </div>
+      <div class="stage" id="stage"><div class="drum" id="drum" role="listbox" tabindex="0" aria-label="Events and guides. Use the arrow keys to turn, Enter to open."></div></div>
+      <div class="hud">
+        <div class="idx"><span class="k" id="kick">Event</span><b id="num">01</b></div>
+        <div class="title" aria-live="polite"><h2 id="ttl">Dubai <em>Ride</em></h2><p id="sub"></p></div>
+        <div class="ctrl"><button type="button" id="prev" aria-label="Previous">←</button><button type="button" id="next" aria-label="Next">→</button><button type="button" class="open" id="open">Open</button></div>
+      </div>
+      <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+    </div>
+  </section>
+
+  <section class="track" id="track" aria-label="Your own 30x30">
+    <div>
+      <p class="k">Keep going</p>
+      <h2>Your own <em>thirty.</em></h2>
+      <p>The challenge is over, the habit doesn't have to be. Turn a day each time you move for thirty minutes. Your month stays saved on this device.</p>
+      <div class="ring" aria-label="Minutes logged"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" id="arc" cx="50" cy="50" r="46" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+        <div class="c"><b id="mins">0</b><span class="k">of 900 min</span></div></div>
+      <button type="button" class="reset k" id="reset">Reset month</button>
+      <p class="msg" id="msg" aria-live="polite"></p>
+    </div>
+    <div class="cal" id="cal"></div>
+  </section>
+
+  <section class="fin" id="notify" aria-label="2027">
+    <p class="k">Registration opens in 2027</p>
+    <h2>Same time, <em>next year.</em></h2>
+    <!-- shortcut: concept form, not wired to a backend; connect to the real mailing list before launch -->
+    <form onsubmit="event.preventDefault();this.querySelector('button').textContent='You\'re on the list'">
+      <label class="sr" for="em">Email address</label>
+      <input id="em" type="email" required placeholder="Email address" autocomplete="email">
+      <button type="submit">Notify me</button>
+    </form>
+    <ul class="guides">
+      <li><a href="https://www.dubaifitnesschallenge.com/en/articles/how-to-start-and-stick-to-a-running-routine">Start a running routine</a></li>
+      <li><a href="https://www.dubaifitnesschallenge.com/en/articles/cycling-in-dubai-your-go-to-guide">Cycling in Dubai</a></li>
+      <li><a href="https://www.dubaifitnesschallenge.com/en/articles/dubais-best-stand-up-paddleboarding-spots">Paddleboarding spots</a></li>
+      <li><a href="https://www.dubaifitnesschallenge.com/en/articles/five-types-of-yoga-in-dubai">Five types of yoga</a></li>
+    </ul>
+    <ul class="partners" aria-label="Presenting partners">
+      <li><a href="https://www.dubaifitnesschallenge.com/en/partners/dp-world"><img src="https://www.dubaifitnesschallenge.com/-/media/dubai-fitness-challenge/logos/partner-logos/dfc-commercial-logo-dp-world.png?iar=0&cw=296&ch=172&q=75" alt="DP World"></a></li>
+      <li><a href="https://www.dm.gov.ae/"><img src="https://www.dubaifitnesschallenge.com/-/media/dubai-fitness-challenge/logos/partner-logos/dfc-commercial-logo-dubai-municipality.svg?iar=0&cw=340&ch=160&q=75" alt="Dubai Municipality"></a></li>
+      <li><a href="https://www.dubaifitnesschallenge.com/en/partners/mhero"><img src="https://www.dubaifitnesschallenge.com/-/media/dubai-fitness-challenge/logos/partner-logos/dfc-commercial-logo-m-hero-1.svg?iar=0&cw=340&ch=160&q=75" alt="MHERO"></a></li>
+      <li><a href="https://www.rta.ae/"><img src="https://www.dubaifitnesschallenge.com/-/media/dubai-fitness-challenge/logos/partner-logos/dfc-commercial-logo-rta.svg?iar=0&cw=340&ch=160&q=75" alt="Roads and Transport Authority"></a></li>
+    </ul>
+  </section>
+</main>
+<footer><span>Dubai Fitness Challenge · Concept “Orbit” · Not the official site</span><a href="https://www.dubaifitnesschallenge.com/en/">Official site →</a></footer>
+
+<dialog id="dlg" aria-labelledby="dT">
+  <button class="x" id="dX" type="button" aria-label="Close">×</button>
+  <div class="dl"><div class="im"><img id="dI" alt=""></div>
+    <div><p class="k" id="dK"></p><h3 id="dT"></h3><p id="dP"></p><dl id="dD"></dl><a class="btn" id="dA" href="#">Read on the official site <span aria-hidden="true">→</span></a></div></div>
+</dialog>
+<div class="cur" id="cur" aria-hidden="true"><span id="curT"></span></div>
+
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const IMG = 'https://www.dubaifitnesschallenge.com/en/-/media/', SITE = 'https://www.dubaifitnesschallenge.com/en/';
+const ITEMS = [
+  { k: 'Event', a: 'Dubai', b: 'Ride', g: 'Ride', amb: '#4d5d70', img: 'dubai-fitness-challenge/2026/dubai-ride-2026-7.jpg', alt: 'Cyclists on a car-free Sheikh Zayed Road', url: 'dubai-ride',
+    p: "Thousands of cyclists ride the city's most iconic roads car-free at dawn, past the Museum of the Future, Dubai Water Canal, Burj Khalifa and Dubai Opera.",
+    d: [['Partner', 'DP World'], ['Long route', '12 km · Sheikh Zayed Road'], ['Family route', '4 km · Downtown']] },
+  { k: 'Event', a: 'Dubai', b: 'Run', g: 'Run', amb: '#6a5238', img: 'dubai-fitness-challenge/2026/dji-20261122071022-0406-d-edit.jpg', alt: 'Aerial view of runners filling Sheikh Zayed Road', url: 'dubai-run',
+    p: "The world's largest fun run turns the heart of the city into one giant running track, open to all ages and abilities.",
+    d: [['Entry', 'Free'], ['Long route', '10 km · Sheikh Zayed Road'], ['Family route', '5 km · Downtown']] },
+  { k: 'Event', a: 'Dubai', b: 'Paddle', g: 'Paddle', amb: '#2f5653', img: 'dubai-fitness-challenge/2026/medium-dfc-26-dubai-stand-up-paddle-10.jpg', alt: 'Paddleboarders on Hatta Dam', url: 'dubai-sup',
+    p: 'Two days of free activities on Hatta Dam, framed by mountains: coached SUP, yoga on the water, an open challenge and kayaking.',
+    d: [['Partner', 'RTA'], ['Where', 'Hatta Dam'], ['Duration', 'Two days']] },
+  { k: 'Event', a: 'Dubai', b: 'Yoga', g: 'Yoga', amb: '#56445c', img: 'dubai-fitness-challenge/2026/large-dfc-26-dubai-yoga-22.jpg', alt: 'Group yoga session at sunrise', url: 'dubai-yoga',
+    p: "Dubai's biggest sunrise yoga session. Expert-led yoga, guided breathwork and a sound bath, for beginners and experienced yogis alike.",
+    d: [['Partner', 'MHERO'], ['When', 'Sunrise'], ['Also', 'Breathwork · Sound bath']] },
+  { k: 'Guide', a: 'Cycling', b: 'in Dubai', g: 'Cycle', amb: '#535c48', img: 'migration/images/events/d/dubai-women-cycling-officialwebsite-may-2020.jpg', alt: 'Cyclists on a desert road', url: 'articles/cycling-in-dubai-your-go-to-guide',
+    p: 'Your go-to guide to cycling in the city: where to ride, when to go and what to bring.', d: [['Type', 'Article']] },
+  { k: 'Guide', a: 'Start', b: 'running', g: 'Stride', amb: '#664639', img: 'dubai-fitness-challenge/images/dfc-21-running-track-shoes.jpg', alt: 'Running shoes on a track', url: 'articles/how-to-start-and-stick-to-a-running-routine',
+    p: 'How to start a running routine, and actually stick to it.', d: [['Type', 'Article']] },
+  { k: 'Guide', a: 'Paddle', b: 'spots', g: 'Water', amb: '#37525c', img: 'dubai-fitness-challenge/dfc-25-dubaisup16-1.jpg', alt: 'Paddleboarders in Hatta', url: 'articles/dubais-best-stand-up-paddleboarding-spots',
+    p: "Dubai's best stand-up paddleboarding spots, from calm lagoons to mountain water.", d: [['Type', 'Article']] },
+  { k: 'Guide', a: 'Five kinds', b: 'of yoga', g: 'Breathe', amb: '#5b5641', img: 'migration/images/events/y/yoga-atlantis-eventorganiser-jun-2021.jpg', alt: 'Yoga pose in front of an aquarium', url: 'articles/five-types-of-yoga-in-dubai',
+    p: 'Five types of yoga to try in Dubai, and how to pick the one for you.', d: [['Type', 'Article']] },
+];
+const $ = id => document.getElementById(id), pad = n => String(n).padStart(2, '0');
+const src = (it, w, h) => `${IMG}${it.img}?iar=0&cw=${w}&ch=${h}&q=80`;
+
+// ---------- smooth scroll + reveals ----------
+let lenis = null;
+if (window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+  if (window.Lenis && !reduce) {
+    lenis = new Lenis({ lerp: .085 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
+    document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); lenis.scrollTo(a.getAttribute('href'), { duration: 1.6 }); }));
+  }
+  if (!reduce) {
+    gsap.from('.intro > *', { y: 30, opacity: 0, duration: 1.4, ease: 'expo.out', stagger: .12, delay: .2 });
+    gsap.from('.hud > *', { y: 30, opacity: 0, duration: 1.4, ease: 'expo.out', stagger: .1, delay: .6 });
+    gsap.from('.day', { opacity: 0, y: 30, rotateX: -50, duration: 1, ease: 'expo.out', stagger: .025, scrollTrigger: { trigger: '#cal', start: 'top 85%' } });
+    gsap.from('.track h2, .fin h2', { y: 50, opacity: 0, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: '.track', start: 'top 80%' } });
+  }
+}
+
+// ---------- drum ----------
+const drum = $('drum'), stage = $('stage'), orbit = $('orbit'), n = ITEMS.length, step = 360 / n;
+ITEMS.forEach((it, i) => drum.insertAdjacentHTML('beforeend',
+  `<div class="panel" role="option" id="op${i}" aria-label="${it.a} ${it.b}" data-i="${i}"><span class="n k">${pad(i + 1)}</span><div class="frame"><img src="${src(it, 520, 728)}" alt="${it.alt}" loading="${i < 3 || i > 6 ? 'eager' : 'lazy'}" decoding="async" draggable="false"><img class="soft" src="${src(it, 520, 728)}" alt="" aria-hidden="true" decoding="async" draggable="false"><i class="shade"></i></div></div>`));
+const panels = [...drum.children];
+let radius = 0;
+const layout = () => {
+  radius = Math.round((drum.offsetWidth / 2) / Math.tan(Math.PI / n) * 1.18);
+  panels.forEach((p, i) => p.style.transform = `rotateY(${i * step}deg) translateZ(${radius}px)`);
+};
+layout(); addEventListener('resize', layout);
+
+// rotation = scroll progress through the pinned section + drag/keys offset
+let offset = 0, vel = 0, dragging = false, lastX = 0, moved = 0, rot = 0, active = -1;
+stage.addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  e.preventDefault();   // no text selection or image drag while turning
+  dragging = true; lastX = e.clientX; moved = 0; stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove', e => { if (!dragging) return; const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx); vel = dx * .22; offset += vel; });
+stage.addEventListener('pointerup', e => {
+  dragging = false;
+  if (moved < 6) { const p = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList && x.classList.contains('panel')); if (p) open(+p.dataset.i); }
+});
+const turn = d => { offset += d * step; };
+$('prev').onclick = () => turn(1); $('next').onclick = () => turn(-1); $('open').onclick = () => open(active);
+drum.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') { turn(-1); e.preventDefault(); }
+  if (e.key === 'ArrowLeft') { turn(1); e.preventDefault(); }
+  if (e.key === 'Enter') open(active);
+});
+
+function setActive(i) {
+  const it = ITEMS[i];
+  $('kick').textContent = it.k; $('num').textContent = pad(i + 1);
+  $('ttl').innerHTML = `${it.a} <em>${it.b}</em>`; $('sub').textContent = it.p;
+  $('ghost').textContent = it.g;
+  $('amb').style.setProperty('--amb', it.amb);
+  drum.setAttribute('aria-activedescendant', 'op' + i);
+  if (window.gsap && !reduce) {
+    gsap.fromTo('#ttl, #sub', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'expo.out', stagger: .06, overwrite: true });
+    gsap.fromTo('#ghost', { opacity: 0, xPercent: -46 }, { opacity: 1, xPercent: -50, duration: 1.2, ease: 'expo.out', overwrite: true });
+  }
+}
+// per-panel layers for the lens effect, and a flag so the drum rests while off-screen
+const lens = panels.map(p => ({ soft: p.querySelector('.soft'), shade: p.querySelector('.shade'), n: p.querySelector('.n'), last: -1 }));
+let orbitOn = true;
+new IntersectionObserver(es => { orbitOn = es[0].isIntersecting; }).observe(orbit);
+function loop() {
+  requestAnimationFrame(loop);
+  if (!orbitOn && !dragging) return;
+  if (!dragging) { vel *= .92; offset += vel; }
+  const r = orbit.getBoundingClientRect(), pr = Math.min(Math.max(-r.top / (orbit.offsetHeight - innerHeight), 0), 1);
+  const target = -pr * step * (n - 1) + offset;
+  rot += (target - rot) * (reduce ? 1 : .085);
+  drum.style.transform = `translateZ(${-radius}px) rotateX(-3deg) rotateY(${rot}deg)`;
+  $('prog').style.width = pr * 100 + '%';
+  // depth of field: panels turning away fade and go soft, like a lens
+  let best = 0, bestC = -2;
+  panels.forEach((p, i) => {
+    const c = Math.cos(((i * step + rot) % 360 + 360) % 360 * Math.PI / 180), f = Math.max(c, 0);
+    const L = lens[i];
+    if (Math.abs(f - L.last) > .002) {   // only touch the styles when the angle actually changed
+      L.last = f;
+      L.soft.style.opacity = 1 - f; L.shade.style.opacity = .65 * (1 - f); L.n.style.opacity = .35 + .65 * f;
+      p.style.opacity = c < -.2 ? .35 : 1;
+    }
+    if (c > bestC) { bestC = c; best = i; }
+  });
+  if (best !== active) { active = best; setActive(best); }
+}
+loop();
+if (window.gsap && !reduce) gsap.from(drum, { rotationY: -140, scale: .7, opacity: 0, duration: 2.2, ease: 'expo.out', delay: .1 });
+
+// ---------- full-screen detail ----------
+const dlg = $('dlg');
+function open(i) {
+  const it = ITEMS[i]; if (!it) return;
+  $('dI').src = src(it, 900, 1200); $('dI').alt = it.alt; $('dK').textContent = `${it.k} · ${pad(i + 1)}`;
+  $('dT').innerHTML = `${it.a} <em style="color:var(--sand)">${it.b}</em>`; $('dP').textContent = it.p;
+  $('dD').innerHTML = it.d.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); $('dA').href = SITE + it.url;
+  dlg.showModal(); lenis && lenis.stop();
+  if (window.gsap && !reduce) {
+    gsap.from('.dl .im', { clipPath: 'inset(100% 0 0 0 round 999px 999px 18px 18px)', duration: 1.2, ease: 'expo.inOut' });
+    gsap.from('.dl > div:last-child > *', { y: 36, opacity: 0, stagger: .07, duration: 1, ease: 'expo.out', delay: .35 });
+  }
+}
+$('dX').onclick = () => dlg.close();
+dlg.addEventListener('close', () => lenis && lenis.start());
+
+// ---------- personal 30x30 (saved on this device) ----------
+const KEY = 'dfc-30x30', cal = $('cal');
+let done = []; try { done = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { done = []; }
+for (let d = 1; d <= 30; d++) cal.insertAdjacentHTML('beforeend',
+  `<button class="day${done.includes(d) ? ' on' : ''}" type="button" data-d="${d}" aria-pressed="${done.includes(d)}" aria-label="Day ${d}, 30 minutes">
+    <span class="fr"><small class="k">Day</small><b>${d}</b></span><span class="bk"><small class="k" style="color:inherit">Day ${d}</small><b>30′</b></span></button>`);
+const meter = () => {
+  const m = done.length * 30; $('mins').textContent = m; $('arc').style.strokeDashoffset = 1 - m / 900;
+  $('msg').textContent = done.length === 30 ? 'Nine hundred minutes. Beautifully done.' : done.length ? `${30 - done.length} days to go.` : '';
+};
+cal.addEventListener('click', e => {
+  const b = e.target.closest('.day'); if (!b) return;
+  const d = +b.dataset.d, on = !done.includes(d);
+  done = on ? [...done, d] : done.filter(x => x !== d);
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+  try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+  meter();
+});
+$('reset').onclick = () => { done = []; try { localStorage.removeItem(KEY); } catch (e) {} cal.querySelectorAll('.day').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', false); }); meter(); };
+meter();
+
+// ---------- cursor ----------
+const cur = $('cur'), curT = $('curT');
+let cx = -99, cy = -99, tx = -99, ty = -99;
+addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; });
+addEventListener('pointerover', e => {
+  const st = e.target.closest('#stage'), l = e.target.closest('a,button,input');
+  cur.classList.toggle('big', !!(st || l)); curT.textContent = st ? 'Drag' : l ? 'Open' : '';
+});
+(function cl() { cx += (tx - cx) * .2; cy += (ty - cy) * .2; cur.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(cl); })();
+</script>
+</body>
+</html>
