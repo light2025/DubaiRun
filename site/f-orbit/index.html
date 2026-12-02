@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#14120f">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Dubai Fitness Challenge · Orbit">
-<link rel="icon" href="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/logos/dfc-logo-180x75-new.svg?iar=0">
+<link rel="icon" href="../assets/media/logo.svg">
 <link href="../assets/fonts/f-orbit.css" rel="stylesheet">
 <script src="../vendor/gsap.min.js"></script>
 <script src="../vendor/ScrollTrigger.min.js"></script>
@@ -156,7 +156,7 @@ footer{position:relative;z-index:2;display:flex;justify-content:space-between;ga
 <body>
 <div class="amb" id="amb" aria-hidden="true"></div><div class="vig" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
 <header>
-  <a href="#top"><img src="https://www.dubaifitnesschallenge.com/en/-/media/dubai-fitness-challenge/logos/dfc-logo-180x75-new.svg?iar=0" alt="Dubai Fitness Challenge"></a>
+  <a href="#top"><img src="../assets/media/logo.svg" alt="Dubai Fitness Challenge"></a>
   <nav aria-label="Main" class="k"><a href="#top">Events</a><a href="#track">Your 30x30</a><a href="#notify">2027</a></nav>
   <a class="k r" href="https://www.dubaifitnesschallenge.com/ar/" lang="ar">عربي</a>
 </header>
@@ -208,10 +208,10 @@ footer{position:relative;z-index:2;display:flex;justify-content:space-between;ga
       <li><a href="https://www.dubaifitnesschallenge.com/en/articles/five-types-of-yoga-in-dubai">Five types of yoga</a></li>
     </ul>
     <ul class="partners" aria-label="Presenting partners">
-      <li><a href="https://www.dubaifitnesschallenge.com/en/partners/dp-world"><img src="https://www.dubaifitnesschallenge.com/-/media/dubai-fitness-challenge/logos/partner-logos/dfc-commercial-logo-dp-world.png?iar=0&cw=296&ch=172&q=75" alt="DP World"></a></li>
-      <li><a href="https://www.dm.gov.ae/"><img src="https://www.dubaifitnesschallenge.com/-/media/dubai-fitness-challenge/logos/partner-logos/dfc-commercial-logo-dubai-municipality.svg?iar=0&cw=340&ch=160&q=75" alt="Dubai Municipality"></a></li>
-      <li><a href="https://www.dubaifitnesschallenge.com/en/partners/mhero"><img src="https://www.dubaifitnesschallenge.com/-/media/dubai-fitness-challenge/logos/partner-logos/dfc-commercial-logo-m-hero-1.svg?iar=0&cw=340&ch=160&q=75" alt="MHERO"></a></li>
-      <li><a href="https://www.rta.ae/"><img src="https://www.dubaifitnesschallenge.com/-/media/dubai-fitness-challenge/logos/partner-logos/dfc-commercial-logo-rta.svg?iar=0&cw=340&ch=160&q=75" alt="Roads and Transport Authority"></a></li>
+      <li><a href="https://www.dubaifitnesschallenge.com/en/partners/dp-world"><img src="../assets/media/partner-dp-world.png" alt="DP World"></a></li>
+      <li><a href="https://www.dm.gov.ae/"><img src="../assets/media/partner-dubai-municipality.svg" alt="Dubai Municipality"></a></li>
+      <li><a href="https://www.dubaifitnesschallenge.com/en/partners/mhero"><img src="../assets/media/partner-mhero.svg" alt="MHERO"></a></li>
+      <li><a href="https://www.rta.ae/"><img src="../assets/media/partner-rta.svg" alt="Roads and Transport Authority"></a></li>
     </ul>
   </section>
 </main>
@@ -226,31 +226,31 @@ footer{position:relative;z-index:2;display:flex;justify-content:space-between;ga
 
 <script>
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const IMG = 'https://www.dubaifitnesschallenge.com/en/-/media/', SITE = 'https://www.dubaifitnesschallenge.com/en/';
+const IMG = '../assets/media/', SITE = 'https://www.dubaifitnesschallenge.com/en/';
 const ITEMS = [
-  { k: 'Event', a: 'Dubai', b: 'Ride', g: 'Ride', amb: '#4d5d70', img: 'dubai-fitness-challenge/2026/dubai-ride-2026-7.jpg', alt: 'Cyclists on a car-free Sheikh Zayed Road', url: 'dubai-ride',
+  { k: 'Event', a: 'Dubai', b: 'Ride', g: 'Ride', amb: '#4d5d70', img: 'ride', alt: 'Cyclists on a car-free Sheikh Zayed Road', url: 'dubai-ride',
     p: "Thousands of cyclists ride the city's most iconic roads car-free at dawn, past the Museum of the Future, Dubai Water Canal, Burj Khalifa and Dubai Opera.",
     d: [['Partner', 'DP World'], ['Long route', '12 km · Sheikh Zayed Road'], ['Family route', '4 km · Downtown']] },
-  { k: 'Event', a: 'Dubai', b: 'Run', g: 'Run', amb: '#6a5238', img: 'dubai-fitness-challenge/2026/dji-20261122071022-0406-d-edit.jpg', alt: 'Aerial view of runners filling Sheikh Zayed Road', url: 'dubai-run',
+  { k: 'Event', a: 'Dubai', b: 'Run', g: 'Run', amb: '#6a5238', img: 'run', alt: 'Aerial view of runners filling Sheikh Zayed Road', url: 'dubai-run',
     p: "The world's largest fun run turns the heart of the city into one giant running track, open to all ages and abilities.",
     d: [['Entry', 'Free'], ['Long route', '10 km · Sheikh Zayed Road'], ['Family route', '5 km · Downtown']] },
-  { k: 'Event', a: 'Dubai', b: 'Paddle', g: 'Paddle', amb: '#2f5653', img: 'dubai-fitness-challenge/2026/medium-dfc-26-dubai-stand-up-paddle-10.jpg', alt: 'Paddleboarders on Hatta Dam', url: 'dubai-sup',
+  { k: 'Event', a: 'Dubai', b: 'Paddle', g: 'Paddle', amb: '#2f5653', img: 'paddle', alt: 'Paddleboarders on Hatta Dam', url: 'dubai-sup',
     p: 'Two days of free activities on Hatta Dam, framed by mountains: coached SUP, yoga on the water, an open challenge and kayaking.',
     d: [['Partner', 'RTA'], ['Where', 'Hatta Dam'], ['Duration', 'Two days']] },
-  { k: 'Event', a: 'Dubai', b: 'Yoga', g: 'Yoga', amb: '#56445c', img: 'dubai-fitness-challenge/2026/large-dfc-26-dubai-yoga-22.jpg', alt: 'Group yoga session at sunrise', url: 'dubai-yoga',
+  { k: 'Event', a: 'Dubai', b: 'Yoga', g: 'Yoga', amb: '#56445c', img: 'yoga', alt: 'Group yoga session at sunrise', url: 'dubai-yoga',
     p: "Dubai's biggest sunrise yoga session. Expert-led yoga, guided breathwork and a sound bath, for beginners and experienced yogis alike.",
     d: [['Partner', 'MHERO'], ['When', 'Sunrise'], ['Also', 'Breathwork · Sound bath']] },
-  { k: 'Guide', a: 'Cycling', b: 'in Dubai', g: 'Cycle', amb: '#535c48', img: 'migration/images/events/d/dubai-women-cycling-officialwebsite-may-2020.jpg', alt: 'Cyclists on a desert road', url: 'articles/cycling-in-dubai-your-go-to-guide',
+  { k: 'Guide', a: 'Cycling', b: 'in Dubai', g: 'Cycle', amb: '#535c48', img: 'guide-cycling', alt: 'Cyclists on a desert road', url: 'articles/cycling-in-dubai-your-go-to-guide',
     p: 'Your go-to guide to cycling in the city: where to ride, when to go and what to bring.', d: [['Type', 'Article']] },
-  { k: 'Guide', a: 'Start', b: 'running', g: 'Stride', amb: '#664639', img: 'dubai-fitness-challenge/images/dfc-21-running-track-shoes.jpg', alt: 'Running shoes on a track', url: 'articles/how-to-start-and-stick-to-a-running-routine',
+  { k: 'Guide', a: 'Start', b: 'running', g: 'Stride', amb: '#664639', img: 'guide-running', alt: 'Running shoes on a track', url: 'articles/how-to-start-and-stick-to-a-running-routine',
     p: 'How to start a running routine, and actually stick to it.', d: [['Type', 'Article']] },
-  { k: 'Guide', a: 'Paddle', b: 'spots', g: 'Water', amb: '#37525c', img: 'dubai-fitness-challenge/dfc-25-dubaisup16-1.jpg', alt: 'Paddleboarders in Hatta', url: 'articles/dubais-best-stand-up-paddleboarding-spots',
+  { k: 'Guide', a: 'Paddle', b: 'spots', g: 'Water', amb: '#37525c', img: 'guide-paddle', alt: 'Paddleboarders in Hatta', url: 'articles/dubais-best-stand-up-paddleboarding-spots',
     p: "Dubai's best stand-up paddleboarding spots, from calm lagoons to mountain water.", d: [['Type', 'Article']] },
-  { k: 'Guide', a: 'Five kinds', b: 'of yoga', g: 'Breathe', amb: '#5b5641', img: 'migration/images/events/y/yoga-atlantis-eventorganiser-jun-2021.jpg', alt: 'Yoga pose in front of an aquarium', url: 'articles/five-types-of-yoga-in-dubai',
+  { k: 'Guide', a: 'Five kinds', b: 'of yoga', g: 'Breathe', amb: '#5b5641', img: 'guide-yoga', alt: 'Yoga pose in front of an aquarium', url: 'articles/five-types-of-yoga-in-dubai',
     p: 'Five types of yoga to try in Dubai, and how to pick the one for you.', d: [['Type', 'Article']] },
 ];
 const $ = id => document.getElementById(id), pad = n => String(n).padStart(2, '0');
-const src = (it, w, h) => `${IMG}${it.img}?iar=0&cw=${w}&ch=${h}&q=80`;
+const src = (it, w) => `../assets/media/${it.img}-${w > 700 ? 1600 : 800}.webp`;
 
 // ---------- smooth scroll + reveals ----------
 let lenis = null;

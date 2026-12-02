@@ -29,14 +29,18 @@ def ff(*args):
 
 def build():
     OUT.mkdir(parents=True, exist_ok=True)
-    missing = [n for n in [*(f'{v}.jpg' for v in PHOTOS.values()), *FILES.values(), 'hero.mp4'] if not (SRC / n).exists()]
+    missing = [n for n in [*(f'{v}.jpg' for v in PHOTOS.values()), *FILES.values()] if not (SRC / n).exists()]
     if missing:
         sys.exit('Missing in media-originals/: ' + ', '.join(missing))
+    if not (SRC / 'hero.mp4').exists():
+        print('note: media-originals/hero.mp4 not found yet; pages keep the remote film until it is added')
     for name in PHOTOS.values():
         for w in WIDTHS:   # never upscale: min(w, source width)
             ff('-i', str(SRC / f'{name}.jpg'), '-vf', f"scale='min({w},iw)':-2", '-c:v', 'libwebp', '-quality', '84', str(OUT / f'{name}-{w}.webp'))
     for name in FILES.values():
         shutil.copyfile(SRC / name, OUT / name)
+    if not (SRC / 'hero.mp4').exists():
+        return
     ff('-i', str(SRC / 'hero.mp4'), '-an', '-vf', "scale=-2:'min(1080,ih)'", '-c:v', 'libx264', '-preset', 'slow', '-crf', '21',
        '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(OUT / 'hero-1080.mp4'))
     ff('-ss', '1', '-i', str(SRC / 'hero.mp4'), '-frames:v', '1', '-vf', "scale=-2:'min(1080,ih)'", '-q:v', '3', str(OUT / 'hero-poster.jpg'))
@@ -53,7 +57,8 @@ def repoint():
             return f'../assets/media/{PHOTOS[m.group(1)]}-{w}.webp'
         html = re.sub(OFFICIAL + '(' + '|'.join(map(re.escape, PHOTOS)) + r')(\?[^"\'\s)`]*)?', photo, html)
         html = re.sub(OFFICIAL + '(' + '|'.join(map(re.escape, FILES)) + r')(\?[^"\'\s)`]*)?', lambda m: f'../assets/media/{FILES[m.group(1)]}', html)
-        html = re.sub(OFFICIAL + r'dfc-cover-video-1\.mp4', '../assets/media/hero-1080.mp4', html)
+        if (OUT / 'hero-1080.mp4').exists():
+            html = re.sub(OFFICIAL + r'dfc-cover-video-1\.mp4', '../assets/media/hero-1080.mp4', html)
         # Orbit builds image URLs in JS from a path + size: switch it to local names + the nearest size
         html = re.sub(r"img: '[^']*?/(" + '|'.join(map(re.escape, PHOTOS)) + ")'", lambda m: f"img: '{PHOTOS[m.group(1)]}'", html)
         html = html.replace("const src = (it, w, h) => `${IMG}${it.img}?iar=0&cw=${w}&ch=${h}&q=80`;",
