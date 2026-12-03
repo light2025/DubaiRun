@@ -8,6 +8,8 @@
 <meta name="description" content="30 minutes a day for 30 days is 900 minutes. An interactive look back at Dubai Fitness Challenge 2026: Dubai Ride, Dubai Run, Dubai Stand Up Paddle and Dubai Yoga.">
 <meta name="theme-color" content="#05060a">
 <meta property="og:title" content="Dubai Fitness Challenge · 900 minutes">
+<meta property="og:description" content="30 minutes a day for 30 days is 900 minutes. An interactive look back at Dubai Fitness Challenge 2026.">
+<meta property="og:type" content="website">
 <link rel="icon" href="../assets/media/logo.svg">
 <link href="../assets/fonts/d-900.css" rel="stylesheet">
 <script type="importmap">
@@ -38,6 +40,8 @@ img{-webkit-user-drag:none}
 .bgv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(.34) saturate(.6) contrast(1.05) blur(1.5px);transform:scale(1.04)}
 .bgtint{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,6,10,.62) 0%,rgba(5,6,10,.42) 45%,rgba(5,6,10,.82) 100%),radial-gradient(80% 70% at 60% 50%,rgba(0,60,90,.18),transparent 70%)}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+/* scroll-reactive wave: the same event film, sharper and brighter, shown through a rising wave mask */
+#wave{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none}
 .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(5,6,10,.85))}
 
 /* preloader */
@@ -132,6 +136,7 @@ footer{position:relative;z-index:10;display:flex;justify-content:space-between;g
   <source src="../assets/media/hero-1080.mp4" type="video/mp4">
 </video>
 <div class="bgtint" aria-hidden="true"></div>
+<canvas id="wave" aria-hidden="true"></canvas>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div class="vignette" aria-hidden="true"></div>
 
@@ -162,7 +167,7 @@ footer{position:relative;z-index:10;display:flex;justify-content:space-between;g
       <h2 class="split">Dubai Ride</h2>
       <p>Thousands of cyclists ride the city's most iconic roads car-free at dawn, past the Museum of the Future, Dubai Water Canal, Burj Khalifa and Dubai Opera.</p>
       <div class="facts"><div><b>12 km</b><span class="lab">Sheikh Zayed Rd</span></div><div><b>4 km</b><span class="lab">Downtown family</span></div></div>
-      <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-ride" data-cursor="Open"><i>→</i>Event page</a>
+      <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-ride" data-cursor="Open" aria-label="Dubai Ride event page"><i aria-hidden="true">→</i>Event page</a>
     </article>
   </section>
 
@@ -173,7 +178,7 @@ footer{position:relative;z-index:10;display:flex;justify-content:space-between;g
       <h2 class="split">Dubai Run</h2>
       <p>The world's largest fun run turns the heart of the city into one giant running track, open to all ages and abilities.</p>
       <div class="facts"><div><b>10 km</b><span class="lab">Sheikh Zayed Rd</span></div><div><b>5 km</b><span class="lab">Downtown family</span></div></div>
-      <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-run" data-cursor="Open"><i>→</i>Event page</a>
+      <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-run" data-cursor="Open" aria-label="Dubai Run event page"><i aria-hidden="true">→</i>Event page</a>
     </article>
   </section>
 
@@ -184,7 +189,7 @@ footer{position:relative;z-index:10;display:flex;justify-content:space-between;g
       <h2 class="split">Dubai Paddle</h2>
       <p>Two days of free activities on Hatta Dam, framed by mountains: coached SUP, yoga on the water, an open challenge and kayaking.</p>
       <div class="facts"><div><b>2 days</b><span class="lab">On the water</span></div><div><b>Hatta</b><span class="lab">Dam</span></div></div>
-      <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-sup" data-cursor="Open"><i>→</i>Event page</a>
+      <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-sup" data-cursor="Open" aria-label="Dubai Paddle event page"><i aria-hidden="true">→</i>Event page</a>
     </article>
   </section>
 
@@ -195,17 +200,17 @@ footer{position:relative;z-index:10;display:flex;justify-content:space-between;g
       <h2 class="split">Dubai Yoga</h2>
       <p>Dubai's biggest sunrise yoga session. Expert-led yoga, guided breathwork and a sound bath, for beginners and experienced yogis alike.</p>
       <div class="facts"><div><b>Sunrise</b><span class="lab">Session</span></div><div><b>All</b><span class="lab">Levels</span></div></div>
-      <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-yoga" data-cursor="Open"><i>→</i>Event page</a>
+      <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-yoga" data-cursor="Open" aria-label="Dubai Yoga event page"><i aria-hidden="true">→</i>Event page</a>
     </article>
   </section>
 
   <section class="ch finale" id="notify" data-form="5" aria-label="2027">
     <div>
       <h2 class="split">See you next year.</h2>
-      <!-- shortcut: concept form, not wired to a backend; connect to the real mailing list before launch -->
-      <form onsubmit="event.preventDefault();this.querySelector('button').textContent='You\'re in'">
+      <!-- concept form: not connected to a mailing list yet. Wire the submit handler to the real list before launch. -->
+      <form onsubmit="event.preventDefault();var b=this.querySelector('button');b.textContent='Thanks (demo)';b.disabled=true">
         <label class="sr" for="em">Email address</label>
-        <input id="em" type="email" required placeholder="Email for 2027 registration" autocomplete="email">
+        <input id="em" type="email" required placeholder="Your email address" autocomplete="email">
         <button type="submit" data-cursor="Join">Notify me</button>
       </form>
       <ul class="guides">
@@ -317,6 +322,75 @@ const onScroll = () => {
   navLinks.forEach(a => { const s = document.querySelector(a.getAttribute('href')); a.classList.toggle('on', s.offsetTop <= mid && s.offsetTop + s.offsetHeight > mid); });
 };
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
+</script>
+
+<script>
+// ---------- scroll-reactive masked wave ----------
+// The event film is drawn a second time, sharper and brighter, through a wave-shaped mask.
+// The wave level rises with scroll progress; its height and speed pick up with scroll speed.
+// Reduced motion: the film is paused, the wave stays still and only follows scroll position.
+(() => {
+  const cv = document.getElementById('wave'), vid = document.getElementById('bgv');
+  const ctx = cv && cv.getContext('2d');
+  if (!ctx || !vid) return;
+  const rm = matchMedia('(prefers-reduced-motion: reduce)');
+  let W = 1, H = 1, k = .7, phase = .8, vel = 0, level = 0, lastY = scrollY, last = performance.now(), raf = 0, pending = false;
+
+  const size = () => {
+    k = innerWidth < 900 ? .5 : .7;   // half-res canvas: the wave is soft, and the film is the expensive part
+    W = Math.max(1, Math.round(innerWidth * k)); H = Math.max(1, Math.round(innerHeight * k));
+    cv.width = W; cv.height = H; if (rm.matches) schedule();
+  };
+  const progress = () => Math.min(Math.max(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight), 0), 1);
+
+  function edge(base, amp, ph, f) {   // wave outline, closed far below the screen so only the crest is ever stroked
+    const step = Math.max(4, W / 90);
+    ctx.beginPath(); ctx.moveTo(-step, H + 20);
+    for (let x = -step; x <= W + step; x += step) {
+      const u = x / W;
+      ctx.lineTo(x, base + Math.sin(u * 6.2832 * f + ph) * amp + Math.sin(u * 6.2832 * f * 2.1 - ph * 1.4) * amp * .35);
+    }
+    ctx.lineTo(W + step, H + 20); ctx.closePath();
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    if (vid.readyState < 2 || !vid.videoWidth) return;
+    const s = Math.max(W / vid.videoWidth, H / vid.videoHeight) * 1.04, vw = vid.videoWidth * s, vh = vid.videoHeight * s;
+    const base = H * (.93 - .6 * level), amp = H * (.02 + .06 * vel);
+    const grad = ctx.createLinearGradient(0, 0, W, 0); grad.addColorStop(0, '#00beff'); grad.addColorStop(1, '#54f20a');
+    const layer = (b, a, ph, f, alpha, crest) => {
+      ctx.save(); edge(b, a, ph, f); ctx.clip(); ctx.globalAlpha = alpha;
+      ctx.drawImage(vid, (W - vw) / 2, (H - vh) / 2, vw, vh);
+      ctx.fillStyle = 'rgba(5,6,10,.5)'; ctx.fillRect(0, 0, W, H);   // keeps text on top readable
+      ctx.restore();
+      if (crest) { edge(b, a, ph, f); ctx.globalAlpha = .7; ctx.lineWidth = Math.max(1.5, 2 * k); ctx.strokeStyle = grad; ctx.stroke(); ctx.globalAlpha = 1; }
+    };
+    layer(base + H * .04, amp * .8, phase * .8 + 1.7, 1.3, .4, false);   // back swell
+    layer(base, amp, phase, 1.6, .9, true);                              // front wave with a brand-gradient crest
+  }
+  function schedule() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; level = progress(); draw(); }); } }
+
+  function tick(now) {
+    raf = requestAnimationFrame(tick);
+    const dt = Math.min((now - last) / 1000, .05); last = now;
+    if (dt <= 0) return;
+    const speed = Math.abs(scrollY - lastY) / (dt * 1000); lastY = scrollY;   // px per ms
+    vel += (Math.min(speed / 2.5, 1) - vel) * .08;
+    level += (progress() - level) * .08;
+    phase += dt * (.7 + vel * 5);
+    draw();
+  }
+  function apply() {
+    cancelAnimationFrame(raf); raf = 0;
+    if (rm.matches) { vid.pause(); vel = 0; phase = .8; schedule(); }
+    else { const p = vid.play(); if (p && p.catch) p.catch(() => {}); last = performance.now(); raf = requestAnimationFrame(tick); }
+  }
+  addEventListener('resize', size);
+  addEventListener('scroll', () => { if (rm.matches) schedule(); }, { passive: true });
+  vid.addEventListener('loadeddata', () => { if (rm.matches) schedule(); });
+  (rm.addEventListener ? rm.addEventListener('change', apply) : rm.addListener(apply));
+  size(); apply();
+})();
 </script>
 
 <script type="module">
@@ -507,7 +581,7 @@ function crowd(count, cols, dx, dz, stagger) {
 const nRide = Math.floor(N * .9 / PER.ride), nRun = Math.floor(N * .88 / PER.run), nPad = Math.floor(N * .5 / PER.paddle), nYoga = Math.floor(N * .84 / PER.yoga);
 const RIDERS = crowd(nRide, mobile() ? 4 : 8, 2.15, 1.55, 1.05), RUNNERS = crowd(nRun, mobile() ? 6 : 10, 1.05, .95, .5);
 const PADDLERS = crowd(nPad, mobile() ? 4 : 7, 1.75, 1.3, .85), YOGIS = crowd(nYoga, mobile() ? 5 : 8, 1.25, 1.45, .62);
-YOGIS.forEach((g, i) => { g.ph = (i % 8) * .22 + Math.floor(i / 8) * .35; g.x += 0; });   // a wave travels through the class
+YOGIS.forEach((g, i) => { g.ph = (i % 8) * .22 + Math.floor(i / 8) * .35; });   // a wave travels through the class
 
 function fillCrowd(list, tpl, pose, o, s, t, j, yawJit = 0) {
   for (const g of list) {
