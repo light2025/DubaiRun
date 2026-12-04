@@ -10,6 +10,44 @@
 <meta property="og:title" content="Dubai Fitness Challenge · Orbit">
 <link rel="icon" href="../assets/media/logo.svg">
 <link href="../assets/fonts/f-orbit.css" rel="stylesheet">
+<link href="../assets/shared/dfc.css" rel="stylesheet">
+
+<!-- ============================================================================
+     PAGE SETTINGS (Orbit only). Edit here to tune this page; other concepts keep their own block.
+     register : header button destination (pending = 2027 registration not open yet)
+     calendar : closing 30-day calendar; set `day` (1-30) and `monthLabel` once dates are confirmed
+     (no particle canvas on this page, so no pointer settings)
+     ============================================================================ -->
+<script>
+window.DFC_SETTINGS = {
+  page: 'orbit',
+  theme: { ink: '#ece6db', dim: '#a39b8e', bg: '#14120f', surface: 'rgba(236,230,219,.04)', line: 'rgba(236,230,219,.14)',
+    accent: '#cdb995', 'on-accent': '#14120f', display: '"Instrument Serif",Georgia,serif', font: '"Inter Tight",system-ui,sans-serif' },
+  register: {
+    href: 'https://www.dubaifitnesschallenge.com/en/',   // PENDING: swap for the 2027 registration URL when it is published
+    label: 'Register', pending: true,
+    note: '2027 registration is not open yet. Opens the official Dubai Fitness Challenge site for updates',
+  },
+  footer: {
+    title: 'See you soon',
+    line: 'Thirty days, thirty minutes a day. The 2027 events will be marked here as soon as their dates are confirmed.',
+    disclaimer: 'Dubai Fitness Challenge · Concept “Orbit” · Not the official site',
+    officialHref: 'https://www.dubaifitnesschallenge.com/en/', officialLabel: 'Official site',
+  },
+  calendar: {
+    title: '30 days of movement', monthLabel: null, firstWeekday: null, days: 30,
+    pendingLabel: '2027 dates pending', tbcLabel: 'Date TBC', tbcText: 'Date to be confirmed for 2027',
+    hint: 'Choose an event to see where it takes place.',
+    events: [   // day: null until the campaign confirms it
+      { id: 'ride', label: 'Dubai Ride', short: 'Ride', day: null, venue: 'Sheikh Zayed Road', color: '#7fb3d5', href: 'https://www.dubaifitnesschallenge.com/en/dubai-ride' },
+      { id: 'run', label: 'Dubai Run', short: 'Run', day: null, venue: 'Sheikh Zayed Road', color: '#cdb995', href: 'https://www.dubaifitnesschallenge.com/en/dubai-run' },
+      { id: 'sup', label: 'Dubai Paddle', short: 'Paddle', day: null, venue: 'Hatta Dam', color: '#7cc4b6', href: 'https://www.dubaifitnesschallenge.com/en/dubai-sup' },
+      { id: 'yoga', label: 'Dubai Yoga', short: 'Yoga', day: null, venue: null, color: '#d9a7a0', href: 'https://www.dubaifitnesschallenge.com/en/dubai-yoga' },
+    ],
+  },
+};
+</script>
+<script src="../assets/shared/dfc.js" defer></script>
 <script src="../vendor/gsap.min.js"></script>
 <script src="../vendor/ScrollTrigger.min.js"></script>
 <script src="../vendor/lenis.min.js"></script>
@@ -43,6 +81,9 @@ header img{height:34px;width:auto;filter:grayscale(1) brightness(2.2) opacity(.9
 header nav{display:flex;gap:30px}
 header nav a{color:var(--dim);transition:color .3s}header nav a:hover{color:var(--bone)}
 header .r{justify-self:end;color:var(--bone)}
+header .r .k{color:var(--bone)}
+.dfc-foot{z-index:2}
+.dfc-head h2{font-weight:400;letter-spacing:-.02em;font-size:clamp(44px,5.6vw,80px)}
 
 .cur{position:fixed;left:0;top:0;z-index:90;pointer-events:none;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--sand);transition:width .35s,height .35s,margin .35s,background .35s}
 .cur span{position:absolute;inset:0;display:grid;place-items:center;font:500 10px var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);opacity:0;transition:opacity .2s}
@@ -158,7 +199,7 @@ footer{position:relative;z-index:2;display:flex;justify-content:space-between;ga
 <header>
   <a href="#top"><img src="../assets/media/logo.svg" alt="Dubai Fitness Challenge"></a>
   <nav aria-label="Main" class="k"><a href="#top">Events</a><a href="#track">Your 30x30</a><a href="#notify">2027</a></nav>
-  <a class="k r" href="https://www.dubaifitnesschallenge.com/ar/" lang="ar">عربي</a>
+  <div class="r" data-dfc-actions><a class="k" href="https://www.dubaifitnesschallenge.com/ar/" lang="ar">عربي</a></div>
 </header>
 
 <main id="top">

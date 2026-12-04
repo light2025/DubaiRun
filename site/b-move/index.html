@@ -10,6 +10,45 @@
 <meta name="theme-color" content="#0b0b0b">
 <meta property="og:title" content="Dubai Fitness Challenge · Move">
 <link href="../assets/fonts/b-move.css" rel="stylesheet">
+<link href="../assets/shared/dfc.css" rel="stylesheet">
+
+<!-- ============================================================================
+     PAGE SETTINGS (Move only). Edit here to tune this page; other concepts keep their own block.
+     register : header button destination (pending = 2027 registration not open yet)
+     calendar : closing 30-day calendar; set `day` (1-30) and `monthLabel` once dates are confirmed
+     (no particle canvas on this page, so no pointer settings)
+     ============================================================================ -->
+<script>
+window.DFC_SETTINGS = {
+  page: 'move',
+  // the header uses mix-blend-mode: difference, so Register is a white pill: it inverts whatever is behind it, like the logo
+  theme: { ink: '#121110', dim: '#5f5a52', bg: '#ebe7df', surface: 'rgba(18,17,16,.04)', line: 'rgba(18,17,16,.14)',
+    accent: '#ffffff', 'on-accent': '#000000', display: '"Archivo",system-ui,sans-serif', font: '"Archivo",system-ui,sans-serif' },
+  register: {
+    href: 'https://www.dubaifitnesschallenge.com/en/',   // PENDING: swap for the 2027 registration URL when it is published
+    label: 'Register', pending: true,
+    note: '2027 registration is not open yet. Opens the official Dubai Fitness Challenge site for updates',
+  },
+  footer: {
+    title: 'See you soon',
+    line: 'Thirty days, thirty minutes a day. The 2027 events will be marked here as soon as their dates are confirmed.',
+    disclaimer: 'Concept “Move” · Not the official site',
+    officialHref: 'https://www.dubaifitnesschallenge.com/en/', officialLabel: 'Official site',
+  },
+  calendar: {
+    title: '30 days of movement', monthLabel: null, firstWeekday: null, days: 30,
+    pendingLabel: '2027 dates pending', tbcLabel: 'Date TBC', tbcText: 'Date to be confirmed for 2027',
+    hint: 'Choose an event to see where it takes place.',
+    events: [   // day: null until the campaign confirms it
+      { id: 'ride', label: 'Dubai Ride', short: 'Ride', day: null, venue: 'Sheikh Zayed Road', color: '#0091c7', href: 'https://www.dubaifitnesschallenge.com/en/dubai-ride' },
+      { id: 'run', label: 'Dubai Run', short: 'Run', day: null, venue: 'Sheikh Zayed Road', color: '#3e9c0a', href: 'https://www.dubaifitnesschallenge.com/en/dubai-run' },
+      { id: 'sup', label: 'Dubai Paddle', short: 'Paddle', day: null, venue: 'Hatta Dam', color: '#1f9e93', href: 'https://www.dubaifitnesschallenge.com/en/dubai-sup' },
+      { id: 'yoga', label: 'Dubai Yoga', short: 'Yoga', day: null, venue: null, color: '#a08a5e', href: 'https://www.dubaifitnesschallenge.com/en/dubai-yoga' },
+    ],
+  },
+};
+</script>
+<script src="../assets/shared/dfc.js" defer></script>
 <style>
 :root{--paper:#ebe7df;--ink:#121110;--volt:#d4c3a3;--grey:#7a756c;--f:"Archivo",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -142,6 +181,9 @@ body::after{content:"";position:fixed;inset:0;z-index:70;pointer-events:none;opa
 footer{padding:28px 28px 0;overflow:hidden}
 footer .meta{display:flex;justify-content:space-between;color:var(--grey)}
 footer .word{font-size:10vw;white-space:nowrap;margin-top:24px;margin-bottom:-.1em}
+.dfc-foot{overflow:hidden;padding:0}
+.dfc-foot .word{padding:0 28px;margin-top:0}
+.dfc-foot h2{text-transform:uppercase;font-variation-settings:"wdth" 62;font-weight:800;letter-spacing:-.01em;line-height:.9}
 
 @media (max-width:900px){
   header nav{display:none}
@@ -170,7 +212,7 @@ footer .word{font-size:10vw;white-space:nowrap;margin-top:24px;margin-bottom:-.1
 <header>
   <a href="#top"><img src="../assets/media/logo.svg" alt="Dubai Fitness Challenge"></a>
   <nav aria-label="Main"><a class="x" href="#reel">Events</a><a class="x" href="#days">30x30</a><a class="x" href="#guides">Guides</a><a class="x" href="#notify">2027</a></nav>
-  <a class="x" href="https://www.dubaifitnesschallenge.com/ar/" lang="ar">عربي</a>
+  <div data-dfc-actions><a class="x" href="https://www.dubaifitnesschallenge.com/ar/" lang="ar">عربي</a></div>
 </header>
 
 <main id="top">
@@ -292,7 +334,7 @@ footer .word{font-size:10vw;white-space:nowrap;margin-top:24px;margin-bottom:-.1
 <div class="cur" id="cur" aria-hidden="true"></div>
 <footer>
   <div class="meta x"><span>Concept “Move” · Not the official site</span><a href="https://www.dubaifitnesschallenge.com/en/">Official site →</a></div>
-  <div class="word cond" aria-hidden="true">Dubai Fitness Challenge</div>
+  <div class="word cond" aria-hidden="true" data-dfc-keep>Dubai Fitness Challenge</div>
 </footer>
 
 <script>

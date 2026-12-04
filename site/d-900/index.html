@@ -12,6 +12,62 @@
 <meta property="og:type" content="website">
 <link rel="icon" href="../assets/media/logo.svg">
 <link href="../assets/fonts/d-900.css" rel="stylesheet">
+<link href="../assets/shared/dfc.css" rel="stylesheet">
+
+<!-- ============================================================================
+     PAGE SETTINGS (900 only). Edit here to tune this page; other concepts keep their own block.
+     register  : header button destination (pending = 2027 registration not open yet)
+     calendar  : closing 30-day calendar; set `day` (1-30) and `monthLabel` once dates are confirmed
+     pointer   : hover / touch scatter on the particle canvas
+     scenes    : camera, actor counts (max 3 per sport) and motion rates for each sport scene
+     ============================================================================ -->
+<script>
+window.DFC_SETTINGS = {
+  page: '900',
+  theme: { ink: '#eef1f4', dim: '#99a1ae', bg: '#05060a', surface: 'rgba(255,255,255,.045)', line: 'rgba(255,255,255,.1)',
+    accent: '#54f20a', 'on-accent': '#05060a', display: '"Unbounded",system-ui,sans-serif', font: '"Inter",system-ui,sans-serif' },
+  register: {
+    href: 'https://www.dubaifitnesschallenge.com/en/',   // PENDING: swap for the 2027 registration URL when it is published
+    label: 'Register', pending: true,
+    note: '2027 registration is not open yet. Opens the official Dubai Fitness Challenge site for updates',
+  },
+  footer: {
+    title: 'See you soon',
+    line: 'Thirty days, thirty minutes a day. The 2027 events will be marked here as soon as their dates are confirmed.',
+    disclaimer: 'Dubai Fitness Challenge · Concept “900” · Not the official site',
+    officialHref: 'https://www.dubaifitnesschallenge.com/en/', officialLabel: 'Official site',
+  },
+  calendar: {
+    title: '30 days of movement', monthLabel: null, firstWeekday: null, days: 30,
+    pendingLabel: '2027 dates pending', tbcLabel: 'Date TBC', tbcText: 'Date to be confirmed for 2027',
+    hint: 'Choose an event to see where it takes place.',
+    events: [   // day: null until the campaign confirms it
+      { id: 'ride', label: 'Dubai Ride', short: 'Ride', day: null, venue: 'Sheikh Zayed Road', color: '#00beff', href: 'https://www.dubaifitnesschallenge.com/en/dubai-ride' },
+      { id: 'run', label: 'Dubai Run', short: 'Run', day: null, venue: 'Sheikh Zayed Road', color: '#54f20a', href: 'https://www.dubaifitnesschallenge.com/en/dubai-run' },
+      { id: 'sup', label: 'Dubai Paddle', short: 'Paddle', day: null, venue: 'Hatta Dam', color: '#3fd6c8', href: 'https://www.dubaifitnesschallenge.com/en/dubai-sup' },
+      { id: 'yoga', label: 'Dubai Yoga', short: 'Yoga', day: null, venue: null, color: '#c4f27a', href: 'https://www.dubaifitnesschallenge.com/en/dubai-yoga' },
+    ],
+  },
+  pointer: {
+    radiusDesktop: 150, radiusMobile: 85,   // CSS px, measured on the visible canvas
+    strength: .35,                           // push at the centre, as a fraction of the radius (higher hides the actor)
+    jitter: .35,                             // seeded per-dot variation (0 = perfectly round)
+    responseMs: 170, releaseMs: 430, stopMs: 160,
+    touch: true, reducedScale: .2,
+  },
+  scenes: {
+    morphDim: .35,                           // dots dim this much mid-transition (0 = none)
+    ride:   { actors: 1, cadence: 5.0, lean: .045, roadSpeed: 4.2 },
+    run:    { actors: 3, cadences: [7.6, 6.9, 7.2], lanes: [-1.6, .2, 1.9], depths: [0, -1.7, -3.4], roadSpeed: 3.4, fov: 55,
+              look: [-3, 2.2, -16], cam: [7.6, .6, 23],
+              lanesMobile: [-.9, .2, 1.2], lookMobile: [-.6, 4.2, -12], camMobile: [1.8, -1.6, 21] },
+    paddle: { actors: 2, strokeRate: .42, spacing: 2.7 },
+    yoga:   { actors: 3, flowRate: .3, spacing: 1.75 },
+  },
+};
+</script>
+<script src="../assets/shared/dfc.js" defer></script>
+
 <script type="importmap">
 {"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}
 </script>
@@ -19,29 +75,25 @@
 <script src="../vendor/ScrollTrigger.min.js"></script>
 <script src="../vendor/lenis.min.js"></script>
 <style>
-:root{--bg:#05060a;--text:#eef1f4;--dim:#8b93a1;--cy:#00beff;--gr:#54f20a;--grad:linear-gradient(90deg,#00beff,#54f20a);
-  --d:"Unbounded",system-ui,sans-serif;--f:"Inter",system-ui,sans-serif}
+:root{--bg:#05060a;--text:#eef1f4;--dim:#99a1ae;--cy:#00beff;--gr:#54f20a;--grad:linear-gradient(90deg,#00beff,#54f20a);
+  --d:"Unbounded",system-ui,sans-serif;--f:"Inter",system-ui,sans-serif;--out:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 body{background:var(--bg);color:var(--text);font:400 16px/1.6 var(--f);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--gr);color:#05060a}
 img{display:block;width:100%;height:100%;object-fit:cover}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--cy);outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .lab{font:500 11px/1.4 var(--f);letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
-.gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-
-body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-p,li,input,dd{-webkit-user-select:text;user-select:text}
+body{-webkit-tap-highlight-color:transparent}
 img{-webkit-user-drag:none}
-/* WebGL stage */
-/* background: the official hero film, dimmed and tinted so the dots stay the hero */
+
+/* stage: the official event film, dimmed, with the particle canvas over it */
 .bgv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(.34) saturate(.6) contrast(1.05) blur(1.5px);transform:scale(1.04)}
 .bgtint{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,6,10,.62) 0%,rgba(5,6,10,.42) 45%,rgba(5,6,10,.82) 100%),radial-gradient(80% 70% at 60% 50%,rgba(0,60,90,.18),transparent 70%)}
-#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
-/* scroll-reactive wave: the same event film, sharper and brighter, shown through a rising wave mask */
-#wave{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;touch-action:pan-y pinch-zoom}
 .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(5,6,10,.85))}
 
 /* preloader */
@@ -51,12 +103,13 @@ img{-webkit-user-drag:none}
 .pre .lab{display:block;text-align:center;margin-top:14px}
 
 /* chrome */
-header{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px 32px}
-header img{height:36px;width:auto}
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 32px}
+header>a img{height:36px;width:auto}
 header nav{display:flex;gap:6px;padding:6px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px)}
-header nav a{padding:8px 16px;border-radius:99px;font-size:13px;color:#c9ced6;transition:background .3s,color .3s}
+header nav a{padding:8px 16px;border-radius:99px;font-size:13px;color:#c9ced6;transition:background .25s,color .25s}
 header nav a:hover,header nav a.on{background:rgba(255,255,255,.1);color:#fff}
-.hud{position:fixed;right:32px;bottom:28px;z-index:20;text-align:right;font:400 12px var(--f)}
+.lang{font:500 12px/1 var(--f);letter-spacing:.06em;color:#fff;padding:12px 4px}
+.hud{position:fixed;right:32px;bottom:28px;z-index:5;   /* under the cards (main is z 10): copy always wins over the counter */text-align:right;font:400 12px var(--f);transition:opacity .4s}
 .hud b{display:block;font:300 34px/1 var(--d);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .hud .bar{width:160px;height:2px;background:rgba(255,255,255,.12);margin:10px 0 0 auto;overflow:hidden}
 .hud .bar i{display:block;height:100%;width:0;background:var(--grad)}
@@ -64,8 +117,9 @@ header nav a:hover,header nav a.on{background:rgba(255,255,255,.1);color:#fff}
 .hint i{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.3);position:relative}
 .hint i::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--gr);animation:pulse 1.6s infinite}
 @keyframes pulse{50%{transform:scale(.4);opacity:.5}}
+.foot-in .hud,.foot-in .hint{opacity:0!important;pointer-events:none}
 
-/* cursor */
+/* cursor (fine pointers only) */
 .cur,.ring{position:fixed;left:0;top:0;pointer-events:none;z-index:90;border-radius:50%}
 .cur{width:6px;height:6px;margin:-3px;background:#fff}
 .ring{width:38px;height:38px;margin:-19px;border:1px solid rgba(255,255,255,.45);display:grid;place-items:center;transition:width .35s,height .35s,margin .35s,background .35s,border-color .35s}
@@ -75,7 +129,7 @@ header nav a:hover,header nav a.on{background:rgba(255,255,255,.1);color:#fff}
 @media (hover:none),(pointer:coarse){.cur,.ring{display:none}}
 
 /* content */
-main{position:relative;z-index:10}
+main{position:relative;z-index:10;touch-action:pan-y pinch-zoom}
 .ch{min-height:130vh;display:flex;align-items:center;padding:0 6vw;pointer-events:none}
 .ch>*{pointer-events:auto}
 .ch.r{justify-content:flex-end}
@@ -86,45 +140,49 @@ main{position:relative;z-index:10}
 .split .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
 .split .c{display:inline-block;will-change:transform}
 .btns{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:99px;font:600 14px var(--f);border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04);backdrop-filter:blur(10px);will-change:transform}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 26px;border-radius:99px;font:600 14px var(--f);border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04);backdrop-filter:blur(10px);transition:transform .18s var(--out),background .2s}
+.btn:active{transform:scale(.97)}
 .btn.p{background:#fff;color:#05060a;border-color:#fff}
+@media (hover:hover) and (pointer:fine){.btn:not(.p):hover{background:rgba(255,255,255,.1)}}
 
-.card{width:min(420px,33vw);padding:30px;border-radius:24px;background:rgba(10,12,18,.55);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(18px);transform-style:preserve-3d;will-change:transform}
-.card .ph{aspect-ratio:16/10;border-radius:14px;overflow:hidden;margin-bottom:24px;transform:translateZ(30px)}
-.card .ph img{transform:scale(1.1);transition:transform 1s cubic-bezier(.2,.7,.2,1)}
-.card:hover .ph img{transform:scale(1.02)}
+.card{width:min(420px,33vw);padding:30px;border-radius:24px;background:rgba(10,12,18,.62);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(18px);will-change:transform,opacity}
+.card .ph{aspect-ratio:16/10;border-radius:14px;overflow:hidden;margin-bottom:24px}
+.card .ph img{transition:transform .9s var(--out)}
+@media (hover:hover) and (pointer:fine){.card:hover .ph img{transform:scale(1.03)}}
 .card h2{font:400 clamp(34px,3.6vw,54px)/1 var(--d);letter-spacing:-.04em;margin:12px 0 14px}
 .card p{color:#c2c8d1}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.08);border-radius:14px;overflow:hidden;margin:22px 0}
 .facts div{background:rgba(10,12,18,.9);padding:14px 16px}
 .facts b{display:block;font:400 24px/1.1 var(--d);letter-spacing:-.03em}
-.go{display:inline-flex;align-items:center;gap:10px;font-weight:600}
-.go i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#05060a;font-style:normal;transition:transform .3s}
-.go:hover i{transform:rotate(-45deg)}
+.go{display:inline-flex;align-items:center;gap:10px;font-weight:600;min-height:44px}
+.go i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#05060a;font-style:normal;transition:transform .3s var(--out)}
+.go:hover i{transform:translateX(3px)}
 
 .finale{min-height:150vh;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding-bottom:12vh}
 .finale h2{font:300 clamp(40px,5vw,80px)/1 var(--d);letter-spacing:-.04em}
 .finale form{display:flex;gap:8px;margin:28px auto 0;padding:6px;border-radius:99px;background:rgba(10,12,18,.6);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px);width:min(460px,100%)}
 .finale input{flex:1;min-width:0;background:none;border:0;color:#fff;font:400 16px var(--f);padding:0 18px}
-.finale input::placeholder{color:#7d8592}
-.finale button{border:0;border-radius:99px;padding:14px 22px;background:var(--grad);color:#05060a;font:600 14px var(--f);cursor:pointer}
+.finale input::placeholder{color:#8a92a0}
+.finale button{border:0;border-radius:99px;min-height:44px;padding:0 22px;background:var(--grad);color:#05060a;font:600 14px var(--f);cursor:pointer;transition:transform .15s var(--out)}
+.finale button:active{transform:scale(.97)}
+.finale button:disabled{opacity:.75;cursor:default}
 .guides{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:44px;list-style:none}
-.guides a{display:block;padding:10px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.12);font-size:14px;color:#c9ced6;background:rgba(10,12,18,.5);backdrop-filter:blur(10px);transition:border-color .3s,color .3s}
+.guides a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid rgba(255,255,255,.12);font-size:14px;color:#c9ced6;background:rgba(10,12,18,.5);backdrop-filter:blur(10px);transition:border-color .25s,color .25s}
 .guides a:hover{border-color:var(--gr);color:#fff}
 .partners{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;list-style:none;margin-top:44px}
 .partners a{display:grid;place-items:center;width:132px;height:70px;border-radius:14px;background:#f1f3f5;padding:12px}
 .partners img{max-height:44px;max-width:100%;width:auto;height:auto}
-footer{position:relative;z-index:10;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:24px 32px;color:var(--dim);font-size:13px;border-top:1px solid rgba(255,255,255,.07);background:rgba(5,6,10,.7)}
 
 @media (max-width:900px){
   header nav{display:none}
-  header{padding:16px 20px}
-  /* phones: each section opens on its 3D formation (top of screen), the card follows below */
+  header{padding:14px 16px}
+  header>a img{height:32px}
+  /* phones: each section opens on its 3D scene (top of screen), the card follows below */
   .ch,.ch.r{flex-direction:column;align-items:stretch;justify-content:flex-end;min-height:auto;padding:64vh 16px 14vh}
   .hero{min-height:100svh;padding:0 18px 14vh}
   .finale{padding-top:56vh}
   .card{width:100%;padding:22px}
-  .hud{right:18px;bottom:18px}.hud .bar{width:110px}
+  .hud{right:16px;bottom:16px}.hud .bar{width:110px}
   .hint{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -136,7 +194,6 @@ footer{position:relative;z-index:10;display:flex;justify-content:space-between;g
   <source src="../assets/media/hero-1080.mp4" type="video/mp4">
 </video>
 <div class="bgtint" aria-hidden="true"></div>
-<canvas id="wave" aria-hidden="true"></canvas>
 <canvas id="gl" aria-hidden="true"></canvas>
 <div class="vignette" aria-hidden="true"></div>
 
@@ -145,26 +202,26 @@ footer{position:relative;z-index:10;display:flex;justify-content:space-between;g
   <nav aria-label="Main" id="nav">
     <a href="#ride">Ride</a><a href="#run">Run</a><a href="#sup">Paddle</a><a href="#yoga">Yoga</a><a href="#notify">2027</a>
   </nav>
-  <a class="lab" href="https://www.dubaifitnesschallenge.com/ar/" lang="ar" style="color:#fff">عربي</a>
+  <div class="hdr-act" data-dfc-actions><a class="lang" href="https://www.dubaifitnesschallenge.com/ar/" lang="ar">عربي</a></div>
 </header>
 <div class="hud" aria-hidden="true"><span class="lab">Minute</span><b id="min">000</b><span class="lab">of 900</span><div class="bar"><i id="bar"></i></div></div>
-<div class="hint lab" id="hint" aria-hidden="true"><i></i>Press and hold to scatter</div>
+<div class="hint lab" id="hint" aria-hidden="true"><i></i>Move through the dots</div>
 
 <main id="top">
   <section class="ch hero" data-form="0" aria-label="Introduction">
-    <div>
+    <div class="in">
       <p class="lab">Dubai Fitness Challenge · 2026 · Complete</p>
       <h1 class="split"><b>900</b> minutes.</h1>
       <p>30 minutes a day, for 30 days. Every point of light is someone who moved with the city. Thank you, Dubai.</p>
-      <div class="btns"><a class="btn p mag" href="#ride" data-cursor="Go">Explore the minutes ↓</a><a class="btn mag" href="#notify" data-cursor="2027">Notify me for 2027</a></div>
+      <div class="btns"><a class="btn p" href="#ride" data-cursor="Go">Explore the minutes ↓</a><a class="btn" href="#notify" data-cursor="2027">Notify me for 2027</a></div>
     </div>
   </section>
 
   <section class="ch" id="ride" data-form="1" aria-label="Dubai Ride">
-    <article class="card tilt">
+    <article class="card">
       <div class="ph"><img src="../assets/media/ride-1600.webp" alt="Cyclists on a car-free Sheikh Zayed Road" loading="lazy"></div>
       <span class="lab">01 · Presented by DP World</span>
-      <h2 class="split">Dubai Ride</h2>
+      <h2>Dubai Ride</h2>
       <p>Thousands of cyclists ride the city's most iconic roads car-free at dawn, past the Museum of the Future, Dubai Water Canal, Burj Khalifa and Dubai Opera.</p>
       <div class="facts"><div><b>12 km</b><span class="lab">Sheikh Zayed Rd</span></div><div><b>4 km</b><span class="lab">Downtown family</span></div></div>
       <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-ride" data-cursor="Open" aria-label="Dubai Ride event page"><i aria-hidden="true">→</i>Event page</a>
@@ -172,10 +229,10 @@ footer{position:relative;z-index:10;display:flex;justify-content:space-between;g
   </section>
 
   <section class="ch" id="run" data-form="2" aria-label="Dubai Run">
-    <article class="card tilt">
+    <article class="card">
       <div class="ph"><img src="../assets/media/run-1600.webp" alt="Aerial view of runners filling Sheikh Zayed Road" loading="lazy"></div>
       <span class="lab">02 · Sheikh Zayed Road · Free</span>
-      <h2 class="split">Dubai Run</h2>
+      <h2>Dubai Run</h2>
       <p>The world's largest fun run turns the heart of the city into one giant running track, open to all ages and abilities.</p>
       <div class="facts"><div><b>10 km</b><span class="lab">Sheikh Zayed Rd</span></div><div><b>5 km</b><span class="lab">Downtown family</span></div></div>
       <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-run" data-cursor="Open" aria-label="Dubai Run event page"><i aria-hidden="true">→</i>Event page</a>
@@ -183,10 +240,10 @@ footer{position:relative;z-index:10;display:flex;justify-content:space-between;g
   </section>
 
   <section class="ch r" id="sup" data-form="3" aria-label="Dubai Stand Up Paddle">
-    <article class="card tilt">
+    <article class="card">
       <div class="ph"><img src="../assets/media/paddle-1600.webp" alt="Paddleboarders on Hatta Dam" loading="lazy"></div>
       <span class="lab">03 · Presented by RTA</span>
-      <h2 class="split">Dubai Paddle</h2>
+      <h2>Dubai Paddle</h2>
       <p>Two days of free activities on Hatta Dam, framed by mountains: coached SUP, yoga on the water, an open challenge and kayaking.</p>
       <div class="facts"><div><b>2 days</b><span class="lab">On the water</span></div><div><b>Hatta</b><span class="lab">Dam</span></div></div>
       <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-sup" data-cursor="Open" aria-label="Dubai Paddle event page"><i aria-hidden="true">→</i>Event page</a>
@@ -194,10 +251,10 @@ footer{position:relative;z-index:10;display:flex;justify-content:space-between;g
   </section>
 
   <section class="ch r" id="yoga" data-form="4" aria-label="Dubai Yoga">
-    <article class="card tilt">
+    <article class="card">
       <div class="ph"><img src="../assets/media/yoga-1600.webp" alt="Group yoga session at sunrise" loading="lazy"></div>
       <span class="lab">04 · Presented by MHERO</span>
-      <h2 class="split">Dubai Yoga</h2>
+      <h2>Dubai Yoga</h2>
       <p>Dubai's biggest sunrise yoga session. Expert-led yoga, guided breathwork and a sound bath, for beginners and experienced yogis alike.</p>
       <div class="facts"><div><b>Sunrise</b><span class="lab">Session</span></div><div><b>All</b><span class="lab">Levels</span></div></div>
       <a class="go" href="https://www.dubaifitnesschallenge.com/en/dubai-yoga" data-cursor="Open" aria-label="Dubai Yoga event page"><i aria-hidden="true">→</i>Event page</a>
@@ -205,7 +262,7 @@ footer{position:relative;z-index:10;display:flex;justify-content:space-between;g
   </section>
 
   <section class="ch finale" id="notify" data-form="5" aria-label="2027">
-    <div>
+    <div class="in">
       <h2 class="split">See you next year.</h2>
       <!-- concept form: not connected to a mailing list yet. Wire the submit handler to the real list before launch. -->
       <form onsubmit="event.preventDefault();var b=this.querySelector('button');b.textContent='Thanks (demo)';b.disabled=true">
@@ -228,7 +285,8 @@ footer{position:relative;z-index:10;display:flex;justify-content:space-between;g
     </div>
   </section>
 </main>
-<footer><span>Dubai Fitness Challenge · Concept “900” · Not the official site</span><a href="https://www.dubaifitnesschallenge.com/en/">Official site →</a></footer>
+<!-- replaced at load by the shared "See you soon" footer + 30-day calendar (assets/shared/dfc.js) -->
+<footer><span>Dubai Fitness Challenge · Concept “900” · Not the official site</span> <a href="https://www.dubaifitnesschallenge.com/en/">Official site →</a></footer>
 <div class="cur" id="cur" aria-hidden="true"></div><div class="ring" id="ring" aria-hidden="true"><span id="ringT"></span></div>
 
 <script>
@@ -236,7 +294,7 @@ footer{position:relative;z-index:10;display:flex;justify-content:space-between;g
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
 
-// split headings into word/char spans for staggered reveals
+// split the two display headings (hero + finale) into word/char spans for their single entrance
 document.querySelectorAll('.split').forEach(el => {
   const walk = n => [...n.childNodes].forEach(c => {
     if (c.nodeType === 3) {
@@ -255,7 +313,7 @@ document.querySelectorAll('.split').forEach(el => {
   el.querySelectorAll('.w').forEach(w => w.setAttribute('aria-hidden', 'true'));
 });
 
-// smooth scroll + scroll-triggered reveals
+// smooth scroll: one Lenis instance driven by GSAP's ticker (milliseconds), ScrollTrigger synced on Lenis scroll
 let lenis = null;
 if (window.gsap && window.ScrollTrigger) {
   gsap.registerPlugin(ScrollTrigger);
@@ -266,150 +324,81 @@ if (window.gsap && window.ScrollTrigger) {
     document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); lenis.scrollTo(a.getAttribute('href'), { duration: 1.6 }); }));
   }
   if (!reduce) {
-    document.querySelectorAll('.split').forEach(el => gsap.from(el.querySelectorAll('.c'), {
-      yPercent: 115, rotate: 6, duration: 1.1, ease: 'expo.out', stagger: .025,
-      scrollTrigger: { trigger: el, start: 'top 88%' } }));
-    document.querySelectorAll('.card').forEach(c => gsap.from(c, {
-      y: 120, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: c, start: 'top 90%' } }));
-    gsap.from('.hero .lab, .hero p, .hero .btns', { y: 30, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: .1, delay: 1.4 });
+    // hero: the headline leads once after the preloader; the support lines follow
+    gsap.from('.hero .split .c', { yPercent: 115, duration: 1.1, ease: 'expo.out', stagger: { each: .03, ease: 'power1.in' }, delay: 1.35 });
+    gsap.from('.hero .lab, .hero p, .hero .btns', { y: 18, opacity: 0, duration: .9, ease: 'expo.out', stagger: .08, delay: 1.6 });
+    gsap.from('.finale .split .c', { yPercent: 115, duration: 1, ease: 'expo.out', stagger: .025, scrollTrigger: { trigger: '.finale .split', start: 'top 88%' } });
+    // section transitions: each card arrives as its scene forms and leaves as the next one begins.
+    // Scrubbed to scroll, so fast reverse scrolling simply plays them backwards (nothing stacks).
+    const blocks = [...document.querySelectorAll('.ch:not(.hero):not(.finale) > .card')];
+    blocks.forEach(el => {
+      gsap.fromTo(el, { opacity: 0, y: 64 }, { opacity: 1, y: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top 96%', end: 'top 58%', scrub: .5 } });
+      gsap.fromTo(el, { opacity: 1, y: 0 }, { opacity: 0, y: -48, ease: 'none', immediateRender: false, scrollTrigger: { trigger: el, start: 'bottom 38%', end: 'bottom 2%', scrub: .5 } });
+    });
+    gsap.fromTo('.hero .in', { opacity: 1, y: 0 }, { opacity: 0, y: -48, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.hero', start: 'bottom 70%', end: 'bottom 25%', scrub: .5 } });
+    gsap.from('.finale .in > :not(.split)', { opacity: 0, y: 24, duration: .8, ease: 'expo.out', stagger: .07, scrollTrigger: { trigger: '.finale form', start: 'top 92%' } });
   }
 }
 
-// custom cursor with contextual label
+// custom cursor with contextual label (fine pointers only)
 const cur = document.getElementById('cur'), ring = document.getElementById('ring'), ringT = document.getElementById('ringT');
-let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
-addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
-addEventListener('pointerover', e => {
-  const t = e.target.closest('[data-cursor],a,button');
-  ring.classList.toggle('big', !!t); ringT.textContent = t ? (t.dataset.cursor || 'Open') : '';
-});
-(function cursorLoop() {
-  rx += (mx - rx) * .16; ry += (my - ry) * .16;
-  cur.style.transform = `translate(${mx}px,${my}px)`; ring.style.transform = `translate(${rx}px,${ry}px)`;
-  requestAnimationFrame(cursorLoop);
-})();
-
-// magnetic buttons + 3D tilt cards
-if (fine && !reduce) {
-  document.querySelectorAll('.mag').forEach(b => {
-    b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .3}px,${(e.clientY - r.top - r.height / 2) * .4}px)`; });
-    b.addEventListener('pointerleave', () => { b.style.transition = 'transform .5s cubic-bezier(.2,.7,.2,1)'; b.style.transform = ''; setTimeout(() => b.style.transition = '', 500); });
+if (fine) {
+  let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+  addEventListener('pointerover', e => {
+    const t = e.target.closest('[data-cursor],a,button');
+    ring.classList.toggle('big', !!t); ringT.textContent = t ? (t.dataset.cursor || 'Open') : '';
   });
-  document.querySelectorAll('.tilt').forEach(c => {
-    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 8}deg)`; });
-    c.addEventListener('pointerleave', () => { c.style.transition = 'transform .7s cubic-bezier(.2,.7,.2,1)'; c.style.transform = ''; setTimeout(() => c.style.transition = '', 700); });
-  });
+  const tick = () => { rx += (mx - rx) * .16; ry += (my - ry) * .16;
+    cur.style.transform = `translate(${mx}px,${my}px)`; ring.style.transform = `translate(${rx}px,${ry}px)`; };
+  if (window.gsap) gsap.ticker.add(tick); else (function loop() { tick(); requestAnimationFrame(loop); })();
 }
 
 // preloader counts the minutes in
 const pre = document.getElementById('pre'), preN = document.getElementById('preN');
 const t0 = performance.now();
 const preTick = () => {
-  const k = Math.min((performance.now() - t0) / 1300, 1), v = Math.round(900 * (1 - (1 - k) ** 3));
+  const k = reduce ? 1 : Math.min((performance.now() - t0) / 1300, 1), v = Math.round(900 * (1 - (1 - k) ** 3));
   preN.textContent = String(v).padStart(3, '0');
   if (k < 1) setTimeout(preTick, 16); else pre.classList.add('done');
 };
 preTick();
 
-// HUD: minute counter + active nav follow scroll
+// HUD: minute counter + active nav follow scroll; HUD steps aside over the footer
 const minEl = document.getElementById('min'), barEl = document.getElementById('bar'), hint = document.getElementById('hint');
 const navLinks = [...document.querySelectorAll('#nav a')];
 const onScroll = () => {
-  const p = Math.min(scrollY / (document.documentElement.scrollHeight - innerHeight), 1);
+  const end = document.getElementById('notify'), endY = end.offsetTop + end.offsetHeight - innerHeight;
+  const p = Math.min(Math.max(scrollY / Math.max(endY, 1), 0), 1);
   minEl.textContent = String(Math.round(p * 900)).padStart(3, '0'); barEl.style.width = p * 100 + '%';
   hint.style.opacity = scrollY > innerHeight * .5 ? 0 : 1;
+  document.body.classList.toggle('foot-in', scrollY > endY + 40);
   const mid = scrollY + innerHeight / 2;
   navLinks.forEach(a => { const s = document.querySelector(a.getAttribute('href')); a.classList.toggle('on', s.offsetTop <= mid && s.offsetTop + s.offsetHeight > mid); });
 };
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
 </script>
 
-<script>
-// ---------- scroll-reactive masked wave ----------
-// The event film is drawn a second time, sharper and brighter, through a wave-shaped mask.
-// The wave level rises with scroll progress; its height and speed pick up with scroll speed.
-// Reduced motion: the film is paused, the wave stays still and only follows scroll position.
-(() => {
-  const cv = document.getElementById('wave'), vid = document.getElementById('bgv');
-  const ctx = cv && cv.getContext('2d');
-  if (!ctx || !vid) return;
-  const rm = matchMedia('(prefers-reduced-motion: reduce)');
-  let W = 1, H = 1, k = .7, phase = .8, vel = 0, level = 0, lastY = scrollY, last = performance.now(), raf = 0, pending = false;
-
-  const size = () => {
-    k = innerWidth < 900 ? .5 : .7;   // half-res canvas: the wave is soft, and the film is the expensive part
-    W = Math.max(1, Math.round(innerWidth * k)); H = Math.max(1, Math.round(innerHeight * k));
-    cv.width = W; cv.height = H; if (rm.matches) schedule();
-  };
-  const progress = () => Math.min(Math.max(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight), 0), 1);
-
-  function edge(base, amp, ph, f) {   // wave outline, closed far below the screen so only the crest is ever stroked
-    const step = Math.max(4, W / 90);
-    ctx.beginPath(); ctx.moveTo(-step, H + 20);
-    for (let x = -step; x <= W + step; x += step) {
-      const u = x / W;
-      ctx.lineTo(x, base + Math.sin(u * 6.2832 * f + ph) * amp + Math.sin(u * 6.2832 * f * 2.1 - ph * 1.4) * amp * .35);
-    }
-    ctx.lineTo(W + step, H + 20); ctx.closePath();
-  }
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    if (vid.readyState < 2 || !vid.videoWidth) return;
-    const s = Math.max(W / vid.videoWidth, H / vid.videoHeight) * 1.04, vw = vid.videoWidth * s, vh = vid.videoHeight * s;
-    const base = H * (.93 - .6 * level), amp = H * (.02 + .06 * vel);
-    const grad = ctx.createLinearGradient(0, 0, W, 0); grad.addColorStop(0, '#00beff'); grad.addColorStop(1, '#54f20a');
-    const layer = (b, a, ph, f, alpha, crest) => {
-      ctx.save(); edge(b, a, ph, f); ctx.clip(); ctx.globalAlpha = alpha;
-      ctx.drawImage(vid, (W - vw) / 2, (H - vh) / 2, vw, vh);
-      ctx.fillStyle = 'rgba(5,6,10,.5)'; ctx.fillRect(0, 0, W, H);   // keeps text on top readable
-      ctx.restore();
-      if (crest) { edge(b, a, ph, f); ctx.globalAlpha = .7; ctx.lineWidth = Math.max(1.5, 2 * k); ctx.strokeStyle = grad; ctx.stroke(); ctx.globalAlpha = 1; }
-    };
-    layer(base + H * .04, amp * .8, phase * .8 + 1.7, 1.3, .4, false);   // back swell
-    layer(base, amp, phase, 1.6, .9, true);                              // front wave with a brand-gradient crest
-  }
-  function schedule() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; level = progress(); draw(); }); } }
-
-  function tick(now) {
-    raf = requestAnimationFrame(tick);
-    const dt = Math.min((now - last) / 1000, .05); last = now;
-    if (dt <= 0) return;
-    const speed = Math.abs(scrollY - lastY) / (dt * 1000); lastY = scrollY;   // px per ms
-    vel += (Math.min(speed / 2.5, 1) - vel) * .08;
-    level += (progress() - level) * .08;
-    phase += dt * (.7 + vel * 5);
-    draw();
-  }
-  function apply() {
-    cancelAnimationFrame(raf); raf = 0;
-    if (rm.matches) { vid.pause(); vel = 0; phase = .8; schedule(); }
-    else { const p = vid.play(); if (p && p.catch) p.catch(() => {}); last = performance.now(); raf = requestAnimationFrame(tick); }
-  }
-  addEventListener('resize', size);
-  addEventListener('scroll', () => { if (rm.matches) schedule(); }, { passive: true });
-  vid.addEventListener('loadeddata', () => { if (rm.matches) schedule(); });
-  (rm.addEventListener ? rm.addEventListener('change', apply) : rm.addListener(apply));
-  size(); apply();
-})();
-</script>
-
 <script type="module">
-// ---------- WebGL layer: glowing 3D dots that become crowds of people ----------
+// ---------- WebGL layer: glowing 3D dots that form the sports, scene by scene ----------
 import * as THREE from 'three';
 
+const S = window.DFC_SETTINGS || {}, SC = S.scenes || {}, PT = Object.assign({ strength: .5, jitter: .35 }, S.pointer);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = document.getElementById('gl');
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
 catch (e) { canvas.remove(); throw e; }   // no WebGL: the HTML page still works on its own
 const mobile = () => innerWidth < 900;
-const N = mobile() ? 9000 : 18000;   // dot budget, fixed at load so every scene can morph into every other
+const N = mobile() ? 9000 : 18000;   // dot budget (the ceiling), fixed at load so every scene can morph into every other
+const MAX_ACTORS = 3;                // never more than three people in a sport scene
+const actors = (v, d) => Math.max(1, Math.min(MAX_ACTORS, Math.round(v || d)));
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
-renderer.setClearColor(0x000000, 0);   // transparent: the dimmed hero video shows through
+renderer.setClearColor(0x000000, 0);   // transparent: the dimmed hero film shows through
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .1, 200);
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .1, 300);
 camera.position.set(0, 9, 14);
 
 // ---------- the dots: soft glowing sprites with a bright core ----------
@@ -420,24 +409,28 @@ geo.setAttribute('aColor', new THREE.BufferAttribute(COL, 3));
 geo.setAttribute('aSize', new THREE.BufferAttribute(SIZE, 1).setUsage(THREE.DynamicDrawUsage));
 const cA = new THREE.Color('#00beff'), cB = new THREE.Color('#54f20a'), col = new THREE.Color();
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const SA = new Float32Array(N), SB = new Float32Array(N);   // seeded per-dot values (pointer variation)
 for (let i = 0; i < N; i++) {
   col.copy(cA).lerp(cB, (i / N + rnd() * .12) % 1).multiplyScalar(.85 + rnd() * .3);
   COL[i * 3] = col.r; COL[i * 3 + 1] = col.g; COL[i * 3 + 2] = col.b;
+  SA[i] = rnd(); SB[i] = rnd();
 }
 const projScale = () => innerHeight * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
 const mat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-  uniforms: { uSize: { value: .05 }, uScale: { value: projScale() } },
-  vertexShader: `attribute float aSize; attribute vec3 aColor; uniform float uSize; uniform float uScale;
-    varying vec3 vC; varying float vF;
+  uniforms: { uSize: { value: .05 }, uScale: { value: projScale() }, uFog: { value: new THREE.Vector2(9, 44) } },
+  vertexShader: `attribute float aSize; attribute vec3 aColor; uniform float uSize; uniform float uScale; uniform vec2 uFog;
+    varying vec3 vC; varying float vF; varying float vH;
     void main(){
       vec4 mv = modelViewMatrix * vec4(position, 1.);
       gl_Position = projectionMatrix * mv;
-      gl_PointSize = max(1.5, uSize * aSize * uScale / -mv.z);
-      vC = aColor; vF = smoothstep(44., 9., -mv.z);   // distant dots fade like fog
+      vH = step(.01, aSize);                                  // size 0 = parked, invisible dot
+      gl_PointSize = vH * max(1.5, uSize * aSize * uScale / -mv.z);
+      vC = aColor; vF = smoothstep(uFog.y, uFog.x, -mv.z);    // distant dots fade like haze
     }`,
-  fragmentShader: `varying vec3 vC; varying float vF;
+  fragmentShader: `varying vec3 vC; varying float vF; varying float vH;
     void main(){
+      if (vH < .5) discard;
       float d = length(gl_PointCoord - .5); if (d > .5) discard;
       float halo = exp(-d * d * 16.), core = smoothstep(.2, 0., d);
       gl_FragColor = vec4((vC * halo * 1.45 + vec3(core) * .6) * vF, halo * vF);
@@ -462,11 +455,15 @@ const BODY = [
 const scaleW = (parts, s) => parts.map(p => ({ ...p, w: p.w * s }));
 const BIKE = [
   { k: 'ring', a: 'R', r: .34, w: .12 }, { k: 'ring', a: 'F', r: .34, w: .12 },
-  { k: 'spoke', a: 'R', r: .34, w: .025 }, { k: 'spoke', a: 'F', r: .34, w: .025 },
+  { k: 'ring', a: 'R', r: .3, w: .03 }, { k: 'ring', a: 'F', r: .3, w: .03 },          // rims: a second, inner line keeps the wheels crisp
+  { k: 'spoke', a: 'R', r: .3, w: .025 }, { k: 'spoke', a: 'F', r: .3, w: .025 },
   ...[['R', 'BB'], ['BB', 'S'], ['S', 'R'], ['S', 'H'], ['H', 'BB'], ['H', 'F'], ['H', 'Hb']].map(([a, b]) => ({ k: 'cap', a, b, r: .018, w: .03 })),
+  { k: 'cap', a: 'SaB', b: 'SaF', r: .03, w: .03, flat: .45 },                         // saddle
+  { k: 'cap', a: 'HbL', b: 'HbR', r: .016, w: .02 },                                    // handlebar across
+  { k: 'cap', a: 'BB', b: 'pL', r: .014, w: .012 }, { k: 'cap', a: 'BB', b: 'pR', r: .014, w: .012 },   // cranks
 ];
-const PADDLE = [{ k: 'cap', a: 'P0', b: 'P1', r: .02, w: .06 }, { k: 'cap', a: 'P1', b: 'P2', r: .07, w: .05, flat: .25 }];
-const BOARD = [{ k: 'oval', a: 'BD', rx: 1.05, rz: .27, w: .32 }];
+const PADDLE = [{ k: 'cap', a: 'P0', b: 'P1', r: .02, w: .07 }, { k: 'cap', a: 'P1', b: 'P2', r: .075, w: .05, flat: .25 }];
+const BOARD = [{ k: 'oval', a: 'BD', rx: 1.05, rz: .27, w: .3 }];
 
 function template(parts, n) {   // fixed per-dot recipe: which part, where on it
   const tot = parts.reduce((s, p) => s + p.w, 0), raw = parts.map(p => p.w / tot * n), cnt = raw.map(Math.floor);
@@ -485,7 +482,6 @@ function template(parts, n) {   // fixed per-dot recipe: which part, where on it
 }
 
 // write one posed figure into the position buffer
-const _u = [0, 0, 0], _n1 = [0, 0, 0], _n2 = [0, 0, 0];
 function placeFigure(tpl, J, o, j, ox, oy, oz, yaw) {
   const cy = Math.cos(yaw), sy = Math.sin(yaw), P = tpl.parts;
   const put = (x, y, z) => { o[j * 3] = ox + x * cy - z * sy; o[j * 3 + 1] = oy + y; o[j * 3 + 2] = oz + x * sy + z * cy; j++; };
@@ -517,41 +513,54 @@ function ik(h, f, l1, l2) {   // knee position in the side plane, bending forwar
   const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), hh = Math.sqrt(Math.max(l1 * l1 - a * a, 0)), ux = dx / d, uy = dy / d;
   return V(h[0] + ux * a - uy * hh, h[1] + uy * a + ux * hh, h[2]);
 }
-const mid = (a, b, dx = 0, dy = 0) => V((a[0] + b[0]) / 2 + dx, (a[1] + b[1]) / 2 + dy, (a[2] + b[2]) / 2);
+const mid = (a, b, dx = 0, dy = 0, dz = 0) => V((a[0] + b[0]) / 2 + dx, (a[1] + b[1]) / 2 + dy, (a[2] + b[2]) / 2 + dz);
+const lerp = THREE.MathUtils.lerp, sstep = THREE.MathUtils.smoothstep;
 
 // ---------- poses (x = forward, y = up, z = the figure's right) ----------
-function runPose(t, ph) {
-  const w = t * 7.2 + ph, bob = Math.abs(Math.sin(w)) * .05, lean = .16;
+function runPose(t, ph, cad = 7.2) {
+  const w = t * cad + ph, bob = Math.abs(Math.sin(w)) * .05, lean = .16;
   const pelvis = V(0, .98 + bob, 0), chest = V(Math.sin(lean) * .52, .98 + bob + Math.cos(lean) * .52, 0), head = V(chest[0] + .07, chest[1] + .23, 0);
   const shL = V(chest[0] - .02, chest[1] - .04, -.17), shR = V(chest[0] - .02, chest[1] - .04, .17), hipL = V(0, pelvis[1], -.09), hipR = V(0, pelvis[1], .09);
-  // stance: foot moves back while low (cos<0); swing: knee folds while the leg comes forward (cos>0)
+  // stance: the foot moves back while low (cos<0); swing: the knee folds while the leg comes forward (cos>0)
   const leg = (o, hip) => { const th = Math.sin(w + o) * .7, kn = V(hip[0] + Math.sin(th) * .46, hip[1] - Math.cos(th) * .46, hip[2]);
     const t2 = th - (.2 + 1.35 * Math.max(0, Math.cos(w + o))), ft = V(kn[0] + Math.sin(t2) * .46, Math.max(.04, kn[1] - Math.cos(t2) * .46), hip[2]); return [kn, ft]; };
+  // arms swing opposite to the legs on the same side
   const arm = (o, sh) => { const a = -Math.sin(w + o) * .75, el = V(sh[0] + Math.sin(a) * .29, sh[1] - Math.cos(a) * .29, sh[2]);
     return [el, V(el[0] + Math.sin(a + 1.55) * .26, el[1] - Math.cos(a + 1.55) * .26, sh[2] * .75)]; };
   const [knL, ftL] = leg(0, hipL), [knR, ftR] = leg(Math.PI, hipR), [elL, hL] = arm(0, shL), [elR, hR] = arm(Math.PI, shR);
   return { pelvis, chest, head, shL, shR, hipL, hipR, knL, ftL, knR, ftR, elL, hL, elR, hR };
 }
-function ridePose(t, ph) {
-  const w = t * 5.2 + ph, crank = -w;   // pedals and wheels turn clockwise when riding toward +x
+function ridePose(t, ph, cad = 5.2) {
+  const w = t * cad + ph, crank = -w;   // pedals and wheels turn clockwise when riding toward +x
   const R = V(-.6, .34, 0), F = V(.6, .34, 0), BB = V(-.05, .3, 0), S = V(-.22, .9, 0), H = V(.42, .9, 0), Hb = V(.5, 1, 0);
-  const pelvis = V(-.22, 1, 0), chest = V(.17, 1.38, 0), head = V(.32, 1.57, 0);
-  const shL = V(.15, 1.36, -.17), shR = V(.15, 1.36, .17), hL = V(.5, 1, -.2), hR = V(.5, 1, .2);
-  const hipL = V(-.22, 1, -.09), hipR = V(-.22, 1, .09);
+  const rock = Math.sin(w) * .012;   // the body rocks slightly with each pedal stroke
+  const pelvis = V(-.22, .99, 0), chest = V(.17 + rock, 1.38, 0), head = V(.33 + rock, 1.57, 0);
+  const shL = V(.15 + rock, 1.36, -.17), shR = V(.15 + rock, 1.36, .17), hL = V(.5, 1, -.2), hR = V(.5, 1, .2);   // hands stay on the bars
+  const hipL = V(-.22, .99, -.09), hipR = V(-.22, .99, .09);
   const pL = V(BB[0] + Math.cos(crank) * .17, BB[1] + Math.sin(crank) * .17, -.1), pR = V(BB[0] - Math.cos(crank) * .17, BB[1] - Math.sin(crank) * .17, .1);
-  return { R, F, BB, S, H, Hb, rot: crank * 1.7, pelvis, chest, head, shL, shR, hL, hR, elL: mid(shL, hL, -.05, -.07), elR: mid(shR, hR, -.05, -.07),
-    hipL, hipR, knL: ik(hipL, pL, .46, .46), ftL: pL, knR: ik(hipR, pR, .46, .46), ftR: pR };
+  return { R, F, BB, S, H, Hb, HbL: V(.5, 1, -.21), HbR: V(.5, 1, .21), SaB: V(-.34, .94, 0), SaF: V(-.12, .93, 0), pL, pR, rot: crank * 1.7,
+    pelvis, chest, head, shL, shR, hL, hR, elL: mid(shL, hL, -.05, -.07), elR: mid(shR, hR, -.05, -.07),
+    hipL, hipR, knL: ik(hipL, pL, .46, .46), ftL: pL, knR: ik(hipR, pR, .46, .46), ftR: pR };   // feet follow the pedals
 }
-function paddlePose(t, ph) {
-  const w = t * 1.8 + ph, twist = Math.sin(w) * .05;
-  const pelvis = V(0, .92, 0), chest = V(.1 + twist, 1.42, 0), head = V(.15 + twist, 1.64, 0);
-  const shL = V(chest[0], 1.4, -.17), shR = V(chest[0], 1.4, .17);
-  const T = V(.12 + Math.cos(w) * .18, 1.62, .1), b = .32 + .42 * Math.sin(w), dir = [Math.sin(b), -Math.cos(b), .14];
-  const P1 = V(T[0] + dir[0] * 1.72, T[1] + dir[1] * 1.72, T[2] + dir[2] * 1.72), P2 = V(P1[0] + dir[0] * .34, P1[1] + dir[1] * .34, P1[2] + dir[2] * .34);
-  const hR = V(T[0] + dir[0] * .62, T[1] + dir[1] * .62, T[2] + dir[2] * .62);
-  return { pelvis, chest, head, shL, shR, hL: T, hR, elL: mid(shL, T, -.06, -.04), elR: mid(shR, hR, -.04, -.06),
-    hipL: V(0, .92, -.1), hipR: V(0, .92, .1), knL: V(.07, .5, -.12), ftL: V(0, .06, -.15), knR: V(.07, .5, .12), ftR: V(0, .06, .15),
-    P0: T, P1, P2, BD: V(0, .02, 0) };
+// stand-up paddle stroke: catch -> pull -> exit -> recovery. Keyframes: [phase, top-hand x, top-hand y, shaft angle]
+const PK = [[0, .42, 1.66, .34], [.1, .38, 1.58, .2], [.55, .22, 1.56, -.25], [.66, .28, 1.74, -.48], [.83, .4, 1.95, .02], [1, .42, 1.66, .34]];
+const SHAFT = 1.92;
+function paddlePose(u) {
+  let k = 0; while (k < PK.length - 2 && u > PK[k + 1][0]) k++;
+  const A = PK[k], B = PK[k + 1], f = sstep((u - A[0]) / (B[0] - A[0]), 0, 1);
+  const tx = lerp(A[1], B[1], f), ty = lerp(A[2], B[2], f), phi = lerp(A[3], B[3], f);
+  const d = [Math.sin(phi), -Math.cos(phi), .11], dl = Math.hypot(...d); d[0] /= dl; d[1] /= dl; d[2] /= dl;
+  const T = V(tx, ty, .04), at = s => V(T[0] + d[0] * s, T[1] + d[1] * s, T[2] + d[2] * s);
+  const pull = u > .1 && u < .55 ? Math.sin(Math.PI * (u - .1) / .45) : 0;
+  const lean = .06 + .12 * Math.cos(Math.PI * u) ** 2;   // reach forward at the catch, upright at the exit
+  const pelvis = V(-.03 + .05 * pull, .9 - .05 * pull, 0);
+  const chest = V(pelvis[0] + Math.sin(lean) * .52, pelvis[1] + Math.cos(lean) * .52, 0), head = V(chest[0] + .07, chest[1] + .22, 0);
+  const shL = V(chest[0] - .02, chest[1] - .03, -.17), shR = V(chest[0] - .02, chest[1] - .03, .17);
+  const hL = T, hR = at(.62);   // top hand on the grip, lower hand on the shaft
+  const hipL = V(pelvis[0], pelvis[1], -.1), hipR = V(pelvis[0], pelvis[1], .1), ftL = V(0, .06, -.17), ftR = V(0, .06, .17);
+  return { pelvis, chest, head, shL, shR, hL, hR, elL: mid(shL, hL, .04, -.12, -.05), elR: mid(shR, hR, -.08, -.02, .04),
+    hipL, hipR, knL: ik(hipL, ftL, .45, .45), ftL, knR: ik(hipR, ftR, .45, .45), ftR,
+    P0: T, P1: at(SHAFT - .36), P2: at(SHAFT), BD: V(0, .02, 0), blade: at(SHAFT - .18), wet: u > .06 && u < .6 };
 }
 // yoga flow (front view: x = lateral, z toward the camera): arms up -> warrior II -> tree, then round again
 const Y = (o) => ({ pelvis: V(0, .95), chest: V(0, 1.47), head: V(0, 1.7), shL: V(-.17, 1.45), shR: V(.17, 1.45), hipL: V(-.09, .95), hipR: V(.09, .95), ...o });
@@ -562,42 +571,98 @@ const YP = [
   Y({ elL: V(-.27, 1.7), hL: V(-.02, 1.96), elR: V(.27, 1.7), hR: V(.02, 1.96), knL: V(-.09, .5), ftL: V(-.09, .04), knR: V(.46, .62), ftR: V(.04, .6, .05) }),
 ];
 function yogaPose(t, ph) {
-  const s = ((t * .32 + ph) % 3 + 3) % 3, i = Math.floor(s), f = THREE.MathUtils.smoothstep(s - i, .55, 1), A = YP[i], B = YP[(i + 1) % 3], J = {};
+  const s = ((t * (SC.yoga?.flowRate ?? .3) + ph) % 3 + 3) % 3, i = Math.floor(s), f = sstep(s - i, .55, 1), A = YP[i], B = YP[(i + 1) % 3], J = {};
   for (const key in A) J[key] = [A[key][0] + (B[key][0] - A[key][0]) * f, A[key][1] + (B[key][1] - A[key][1]) * f + Math.sin(t * 1.3 + ph) * .006, (A[key][2] || 0) + ((B[key][2] || 0) - (A[key][2] || 0)) * f];
   return J;
 }
 
-// ---------- crowds ----------
-const PER = { run: 300, ride: 520, paddle: 340, yoga: 300 };
-const T_RUN = template(BODY, PER.run), T_RIDE = template([...scaleW(BODY, .6), ...BIKE], PER.ride);
-const T_PAD = template([...scaleW(BODY, .76), ...PADDLE, ...BOARD], PER.paddle), T_YOGA = template(BODY, PER.yoga);
-const jit = () => (rnd() - .5);
-function crowd(count, cols, dx, dz, stagger) {
-  const out = []; const rows = Math.ceil(count / cols);
-  for (let i = 0; i < count; i++) { const c = i % cols, r = Math.floor(i / cols);
-    out.push({ x: (c - (cols - 1) / 2) * dx + (r % 2) * stagger + jit() * dx * .35, z: (r - (rows - 1) / 2) * dz + jit() * dz * .3, ph: rnd() * 6.28, s: .94 + rnd() * .12 }); }
-  return out;
-}
-const nRide = Math.floor(N * .9 / PER.ride), nRun = Math.floor(N * .88 / PER.run), nPad = Math.floor(N * .5 / PER.paddle), nYoga = Math.floor(N * .84 / PER.yoga);
-const RIDERS = crowd(nRide, mobile() ? 4 : 8, 2.15, 1.55, 1.05), RUNNERS = crowd(nRun, mobile() ? 6 : 10, 1.05, .95, .5);
-const PADDLERS = crowd(nPad, mobile() ? 4 : 7, 1.75, 1.3, .85), YOGIS = crowd(nYoga, mobile() ? 5 : 8, 1.25, 1.45, .62);
-YOGIS.forEach((g, i) => { g.ph = (i % 8) * .22 + Math.floor(i / 8) * .35; });   // a wave travels through the class
+// ---------- static environments, generated once ----------
+function Pts(n) { return { p: new Float32Array(n * 3), s: new Float32Array(n), n: 0, cap: n }; }
+function add(E, x, y, z, s) { if (E.n >= E.cap) return; const i = E.n++; E.p[i * 3] = x; E.p[i * 3 + 1] = y; E.p[i * 3 + 2] = z; E.s[i] = s; }
+function seg(E, a, b, n, s, j = 0) { for (let k = 0; k < n; k++) { const u = (k + rnd()) / n;
+  add(E, a[0] + (b[0] - a[0]) * u + (rnd() - .5) * j, a[1] + (b[1] - a[1]) * u + (rnd() - .5) * j, a[2] + (b[2] - a[2]) * u + (rnd() - .5) * j, s); } }
+const NF = f => Math.floor(N * f);
 
-function fillCrowd(list, tpl, pose, o, s, t, j, yawJit = 0) {
-  for (const g of list) {
-    const J = pose(t, g.ph); if (g.s !== 1) for (const k in J) if (Array.isArray(J[k])) J[k] = J[k].map(v => v * g.s);
-    const j0 = j; j = placeFigure(tpl, J, o, j, g.x, 0, g.z, yawJit * Math.sin(g.ph * 3));
-    for (let q = j0; q < j; q++) s[q] = 1;
+// city blocks lining a road that runs along -z; `side` = -1 left, +1 right. Dots trace the road-facing facade.
+function towers(E, side, xIn, z0, z1, budget, hMin, hMax, s) {
+  const list = []; let z = z0;
+  while (z > z1) { const w = 2.2 + rnd() * 3.2, h = hMin + rnd() ** 1.6 * (hMax - hMin), d = 2 + rnd() * 2, x = side * (xIn + rnd() * 1.6);
+    list.push({ z, w, h, d, x }); z -= w + .5 + rnd() * 1.6; }
+  const len = b => b.h * 2 + b.w * (2 + Math.floor(b.h / 1.4) * .55) + b.d * 2, tot = list.reduce((a, b) => a + len(b), 0);
+  for (const b of list) {
+    const n = Math.max(12, Math.floor(budget * len(b) / tot)), za = b.z, zb = b.z - b.w, xb = b.x + side * b.d, per = n / len(b);
+    seg(E, [b.x, 0, za], [b.x, b.h, za], b.h * per, s); seg(E, [b.x, 0, zb], [b.x, b.h, zb], b.h * per, s);
+    seg(E, [b.x, b.h, za], [b.x, b.h, zb], b.w * per, s); seg(E, [b.x, b.h, za], [xb, b.h, za], b.d * per, s * .8); seg(E, [b.x, b.h, zb], [xb, b.h, zb], b.d * per, s * .8);
+    for (let y = 1.2; y < b.h - .4; y += 1.4) seg(E, [b.x, y, za], [b.x, y, zb], b.w * per * .55, s * .55);   // floor lines
   }
-  return j;
 }
-function fillRoad(o, s, j, t, speed, width) {   // dashed lane lines streaming past: the crowd is moving forward
-  for (let k = 0; j < N; j++, k++) {
-    const lane = k % 6, u = ((k / 6) * .09 - t * speed) % 20;
-    o[j * 3] = (u < 0 ? u + 20 : u) - 10; o[j * 3 + 1] = 0; o[j * 3 + 2] = (lane - 2.5) * width; s[j] = .55;
+// a band of buildings facing the camera (+z), for side-view scenes
+function skyline(E, z, x0, x1, budget, hMin, hMax, s) {
+  const list = []; let x = x0;
+  while (x < x1) { const w = .9 + rnd() * 2, h = hMin + rnd() ** 1.5 * (hMax - hMin); list.push({ x, w, h, z: z - rnd() * 1.5 }); x += w + .2 + rnd() * .8; }
+  const len = b => b.h * 2 + b.w * (1 + Math.floor(b.h / 1.2) * .4), tot = list.reduce((a, b) => a + len(b), 0);
+  for (const b of list) {
+    const per = Math.max(12, budget * len(b) / tot) / len(b), xa = b.x, xb = b.x + b.w;
+    seg(E, [xa, 0, b.z], [xa, b.h, b.z], b.h * per, s); seg(E, [xb, 0, b.z], [xb, b.h, b.z], b.h * per, s); seg(E, [xa, b.h, b.z], [xb, b.h, b.z], b.w * per, s);
+    for (let y = 1; y < b.h - .3; y += 1.2) seg(E, [xa, y, b.z], [xb, y, b.z], b.w * per * .4, s * .6);
   }
 }
-const wave = (x, z, t) => Math.sin(x * .8 + t * 1.3) * .08 + Math.cos(z * 1.1 + t) * .06;
+// Burj Khalifa: a stepped, tapering Y-plan tower with a long spire
+function burj(E, cx, cz, H, n, s) {
+  const body = H * .8;
+  for (let k = 0; k < n; k++) {
+    if (k % 5 === 0) { const y = body + rnd() * (H - body), r = .16 * (1 - (y - body) / (H - body)); add(E, cx + (rnd() - .5) * r, y, cz + (rnd() - .5) * r, s); continue; }
+    const y = rnd() ** .9 * body, tier = Math.floor(y / body * 11), r = 2.3 * Math.pow(1 - tier / 12, 1.25) + .12;
+    const g = rnd() * Math.PI * 2, lobe = .5 + .5 * Math.pow(Math.abs(Math.cos(1.5 * g)), .5);
+    add(E, cx + Math.cos(g) * r * lobe, y, cz + Math.sin(g) * r * lobe, s * (y > body * .9 ? .9 : 1));
+  }
+}
+
+// ---------- the scenes' casts (seeded, so every visit composes the same way) ----------
+const RIDE = SC.ride || {}, RUN = SC.run || {}, PAD = SC.paddle || {}, YOG = SC.yoga || {};
+const T_RIDE = template([...scaleW(BODY, .62), ...BIKE], NF(.3));
+const RIDE_ENV = Pts(NF(.2));
+seg(RIDE_ENV, [-8, 0, .5], [8, 0, .5], NF(.045), .45); seg(RIDE_ENV, [-8, 0, -.75], [8, 0, -.75], NF(.035), .35);
+skyline(RIDE_ENV, -10, -16, 16, NF(.11), 1.2, 6, .3);   // a low skyline far behind the rider
+
+const nRun = actors(RUN.actors, 3);
+const T_RUN = template(BODY, Math.floor(NF(.18) / nRun));
+const RUNNERS = Array.from({ length: nRun }, (_, i) => ({ x: (RUN.lanes || [1.75, .2, -1.6])[i] ?? 1.75 - i * 1.7, z: (RUN.depths || [0, -1.7, -3.4])[i] ?? -i * 1.7,
+  xm: (RUN.lanesMobile || [-.9, .2, 1.2])[i] ?? .2,   // phones: the three lanes sit closer so all runners fit the narrow frame
+  cad: (RUN.cadences || [7.6, 6.9, 7.2])[i] ?? 7.2, ph: rnd() * 6.28, drift: .25 + rnd() * .25 }));
+const RUN_ENV = Pts(NF(.5)), ROAD = 3.2;
+for (const sx of [-1, 1]) seg(RUN_ENV, [sx * ROAD, 0, 6], [sx * ROAD, 0, -95], NF(.04), .8);    // road edges, converging on the vanishing point
+towers(RUN_ENV, -1, ROAD + 2.2, 2, -58, NF(.14), 3, 12, .7);
+towers(RUN_ENV, 1, ROAD + 2.2, -3, -58, NF(.13), 3, 14, .7);   // starts ahead of the camera so nothing crowds the lens
+burj(RUN_ENV, -5, -60, 27, NF(.15), 1.6);                        // the Burj rises over the far end of the road
+const DASH = { lanes: [-1.07, 1.07], len: 1.3, gap: 2.2, n: NF(.05) };   // lane markings stream away under the runners' feet
+
+const nPad = actors(PAD.actors, 2);
+const T_PAD = template([...scaleW(BODY, .8), ...PADDLE, ...BOARD], Math.floor(NF(.26) / nPad));
+const PADDLERS = Array.from({ length: nPad }, (_, i) => ({ x: (i - (nPad - 1) / 2) * (PAD.spacing ?? 2.7), z: i % 2 ? .55 : -.45, ph: i * .37 + rnd() * .1, rate: (PAD.strokeRate ?? .42) * (1 + i * .07) }));
+const WN = NF(.34), WC = Math.round(Math.sqrt(WN * 2.4)), WR = Math.ceil(WN / WC);
+const HATTA = Pts(NF(.1));
+for (let k = 0; k < HATTA.cap; k++) {   // mountain ridges behind the dam
+  const x = -14 + rnd() * 28, ridge = 1.3 + 1.2 * Math.abs(Math.sin(x * .21 + 1)) + .55 * Math.sin(x * .57) + .25 * Math.sin(x * 1.6);
+  const onRidge = k % 3 !== 0; add(HATTA, x, onRidge ? ridge : rnd() * ridge, -9 - rnd() * .8, onRidge ? .55 : .2);
+}
+
+const nYoga = actors(YOG.actors, 3);
+const T_YOGA = template(BODY, Math.floor(NF(.27) / nYoga));
+const YOGIS = Array.from({ length: nYoga }, (_, i) => ({ x: (i - (nYoga - 1) / 2) * (YOG.spacing ?? 1.75), z: i === 1 ? -.35 : 0, ph: i * .5, s: 1 }));
+const YOGA_ENV = Pts(NF(.2));
+for (const g of YOGIS) for (let k = 0; k < NF(.02); k++) add(YOGA_ENV, g.x + (rnd() - .5) * .7, .01, g.z + (rnd() - .5) * 1.8, .3);   // mats
+const SUN_N = YOGA_ENV.cap - YOGA_ENV.n;
+
+const wave = (x, z, t) => Math.sin(x * .8 + t * 1.3) * .06 + Math.cos(z * 1.1 + t) * .05;
+
+// shared writers
+function putEnv(o, s, j, E) { for (let k = 0; k < E.n && j < N; k++, j++) { o[j * 3] = E.p[k * 3]; o[j * 3 + 1] = E.p[k * 3 + 1]; o[j * 3 + 2] = E.p[k * 3 + 2]; s[j] = E.s[k]; } return j; }
+function park(o, s, j) {   // leftover dots sit on top of visible ones, invisible, ready for the next morph
+  const used = j;
+  for (let k = 0; j < N; j++, k++) { const q = (k * 7919) % used; o[j * 3] = o[q * 3]; o[j * 3 + 1] = o[q * 3 + 1]; o[j * 3 + 2] = o[q * 3 + 2]; s[j] = 0; }
+}
+function figure(tpl, J, o, s, j, x, y, z, yaw, size = 1) { const j0 = j; j = placeFigure(tpl, J, o, j, x, y, z, yaw); for (let q = j0; q < j; q++) s[q] = size; return j; }
 
 // sample text into points (finale)
 function sampleText(str, width) {
@@ -613,42 +678,73 @@ const Y27 = sampleText('2027', 12);
 const GX = mobile() ? 100 : 150, GZ = Math.floor(N / GX), GS = 10.5 / GX;
 
 // ---------- scenes: each writes N positions into o and per-dot size multipliers into s ----------
+// look = what the camera aims at, cam = camera offset from it. fixed scenes keep world scale (the road needs its perspective).
 const FORMS = [
-  { w: 10.5, h: 6, cam: [0, 9, 13], ly: 0, size: .085, hero: true, fill(o, s, t) {   // the 900-minute field, now a sea of dots
+  { w: 10.5, h: 6, look: [0, 0, 0], cam: [0, 9, 13], size: .085, fog: [9, 44], hero: true, fill(o, s, t) {   // the 900-minute field
       for (let i = 0; i < N; i++) { const gx = i % GX, gz = Math.floor(i / GX), x = (gx - GX / 2) * GS, z = (gz - GZ / 2) * GS;
-        o[i * 3] = x; o[i * 3 + 1] = Math.sin(x * 1.2 + t) * Math.cos(z * 1.05 + t * .8) * .35; o[i * 3 + 2] = z; s[i] = 1; } } },
-  { w: 21, h: 8, cam: [7.5, 4.6, 10], ly: .7, size: .066, fill(o, s, t) { fillRoad(o, s, fillCrowd(RIDERS, T_RIDE, ridePose, o, s, t, 0), t, 6, 1.4); } },
-  { w: 17, h: 7, cam: [7, 3.8, 10], ly: .8, size: .066, fill(o, s, t) { fillRoad(o, s, fillCrowd(RUNNERS, T_RUN, runPose, o, s, t, 0), t, 3.4, 1.1); } },
-  { w: 14.5, h: 5.6, cam: [0, 4.2, 11], ly: .6, size: .07, fill(o, s, t) {
-      let j = 0;
-      for (const g of PADDLERS) {   // paddlers ride the swell
-        const J = paddlePose(t, g.ph), y = wave(g.x, g.z, t) + .02, j0 = j;
-        j = placeFigure(T_PAD, J, o, j, g.x, y, g.z, Math.sin(g.ph * 3) * .12);
-        for (let q = j0; q < j; q++) s[q] = 1;
+        // a calm, flat field of minutes: no rolling wave, only a faint seeded shimmer so it never looks frozen
+        o[i * 3] = x; o[i * 3 + 1] = (SA[i] - .5) * .04 + Math.sin(t * .5 + SB[i] * 6.283) * .012; o[i * 3 + 2] = z; s[i] = 1; } } },
+
+  // Dubai Ride: one cyclist, clear side view; wheels and cranks turn, the rider rocks slightly, the road streams past
+  { w: 3.5, h: 2.4, look: [0, .78, 0], cam: [.35, .5, 5.3], size: .026, fog: [3, 30], fill(o, s, t) {
+      const cad = RIDE.cadence ?? 5, lean = RIDE.lean ?? .045, w = t * cad;
+      let j = figure(T_RIDE, ridePose(t, 0, cad), o, s, 0, 0, Math.abs(Math.sin(w)) * .012, 0, Math.sin(t * .8) * lean);
+      const sp = RIDE.roadSpeed ?? 4.2, n = NF(.06), per = 16 / n;
+      for (let k = 0; k < n && j < N; k++, j++) {   // centre-line dashes streaming backwards (-x)
+        const u = (((k * per - t * sp) % 16) + 16) % 16, inDash = (u % 1.6) < 1; o[j * 3] = u - 8; o[j * 3 + 1] = 0; o[j * 3 + 2] = -.12; s[j] = inDash ? .5 : 0; }
+      j = putEnv(o, s, j, RIDE_ENV); park(o, s, j); } },
+
+  // Dubai Run: Sheikh Zayed Road to the vanishing point, towers on both sides, Burj Khalifa on the skyline, three runners
+  { w: 1, h: 1, fixed: true, fov: RUN.fov ?? 55, look: RUN.look || [-1.5, 2.6, -16], cam: RUN.cam || [5.7, -1.1, 19.5], lookM: RUN.lookMobile, camM: RUN.camMobile,
+    size: .03, fog: [45, 160], fill(o, s, t) {
+      let j = 0;   // the runners come toward the viewer (front three-quarter), so stride and opposite arm swing both read
+      const m = mobile();
+      for (const r of RUNNERS) j = figure(T_RUN, runPose(t, r.ph, r.cad), o, s, j, m ? r.xm : r.x, 0, r.z + Math.sin(t * r.drift + r.ph) * .3, Math.PI / 2);
+      const sp = RUN.roadSpeed ?? 3.4, L = DASH.len + DASH.gap, span = 100, per = span / (DASH.n / DASH.lanes.length);
+      for (let k = 0; k < DASH.n && j < N; k++, j++) {
+        const lane = DASH.lanes[k % DASH.lanes.length], u = ((((k >> 1) * per - t * sp) % span) + span) % span;
+        o[j * 3] = lane; o[j * 3 + 1] = 0; o[j * 3 + 2] = 6 - span + u; s[j] = (u % L) < DASH.len ? .65 : 0; }
+      j = putEnv(o, s, j, RUN_ENV); park(o, s, j); } },
+
+  // Dubai Paddle: two stand-up paddlers; full stroke, hands on the shaft, board bob, ripples where the blade bites
+  { w: 6.2, h: 2.8, look: [0, .75, 0], cam: [.5, 1.35, 6.6], size: .032, fog: [3, 30], fill(o, s, t) {
+      let j = 0; const rip = [];
+      for (const g of PADDLERS) {
+        const u = ((t * g.rate + g.ph) % 1 + 1) % 1, J = paddlePose(u), bob = wave(g.x, g.z, t) + .025 * Math.sin(u * 6.283);
+        j = figure(T_PAD, J, o, s, j, g.x, bob, g.z, 0);
+        if (J.wet) rip.push([g.x + J.blade[0], g.z + J.blade[2], ((u - .06) + 1) % 1 / g.rate]);
       }
-      const left = N - j, cols = Math.round(Math.sqrt(left * 2.2)), rows = Math.ceil(left / cols);
-      for (let k = 0; j < N; j++, k++) { const gx = k % cols, gz = Math.floor(k / cols), x = (gx / cols - .5) * 13, z = (gz / rows - .5) * 6.5;
-        o[j * 3] = x; o[j * 3 + 1] = wave(x, z, t) - .06; o[j * 3 + 2] = z; s[j] = .3; } } },
-  { w: 13, h: 7.4, cam: [0, 2.6, 13], ly: 1.4, size: .062, fill(o, s, t) {
-      let j = fillCrowd(YOGIS, T_YOGA, yogaPose, o, s, t, 0);
-      for (let k = 0, m = N - j; j < N; j++, k++) {   // a slow sun ring rising behind the class
-        const g = k / m * Math.PI * 2 + t * .08, rr = 3.6 + (k % 3) * .07;
-        o[j * 3] = Math.cos(g) * rr; o[j * 3 + 1] = 2.3 + Math.sin(g) * rr; o[j * 3 + 2] = -7; s[j] = .8;
-      } } },
-  { w: 12, h: 4.6, cam: [0, 1.5, 15], ly: 0, size: .045, fill(o, s, t) {
+      for (let k = 0; k < WN && j < N; k++, j++) {   // the water surface, with rings spreading from each stroke
+        const x = ((k % WC) / WC - .5) * 14, z = (Math.floor(k / WC) / WR - .5) * 6 - .4;
+        let y = wave(x, z, t) - .05;
+        for (const [cx, cz, age] of rip) { const r = Math.hypot(x - cx, z - cz); y += .05 * Math.exp(-age * 1.1 - r * 1.6) * Math.sin(r * 10 - age * 9); }
+        o[j * 3] = x; o[j * 3 + 1] = y; o[j * 3 + 2] = z; s[j] = .32;
+      }
+      j = putEnv(o, s, j, HATTA); park(o, s, j); } },
+
+  // Dubai Yoga: three people flowing through the same sequence, a beat apart, under a rising sun ring
+  { w: 5.6, h: 2.6, look: [0, 1.05, 0], cam: [0, .9, 7.6], size: .036, fog: [3, 30], fill(o, s, t) {
+      let j = 0;
+      for (const g of YOGIS) j = figure(T_YOGA, yogaPose(t, g.ph), o, s, j, g.x, 0, g.z, 0);
+      j = putEnv(o, s, j, YOGA_ENV);
+      for (let k = 0; k < SUN_N && j < N; k++, j++) {
+        const a = k / SUN_N * Math.PI * 2 + t * .06, rr = 3.4 + (k % 3) * .07;
+        o[j * 3] = Math.cos(a) * rr; o[j * 3 + 1] = 2.1 + Math.sin(a) * rr; o[j * 3 + 2] = -6; s[j] = .6; }
+      park(o, s, j); } },
+
+  { w: 12, h: 4.6, look: [0, 0, 0], cam: [0, 1.5, 15], size: .045, fog: [9, 44], fill(o, s, t) {
       for (let i = 0; i < N; i++) { const p = Y27[i]; o[i * 3] = p[0]; o[i * 3 + 1] = p[1] + Math.sin(t * 1.5 + i) * .03; o[i * 3 + 2] = Math.sin(t + i) * .15; s[i] = 1; } } },
 ];
 // screen position (fractions) of each scene, so it stays in the free half, clear of the cards
-const PX = [.6, .7, .7, .3, .3, .5], PY = [.5, .5, .5, .52, .5, .3];
+const PX = [.6, .7, .68, .3, .3, .5], PY = [.5, .52, .5, .54, .52, .3];
 const bufA = new Float32Array(N * 3), bufB = new Float32Array(N * 3), sclA = new Float32Array(N), sclB = new Float32Array(N);
-const dirs = new Float32Array(N * 3);
-for (let i = 0; i < N; i++) { const v = new THREE.Vector3().randomDirection().multiplyScalar(.6 + rnd()); dirs[i * 3] = v.x; dirs[i * 3 + 1] = v.y; dirs[i * 3 + 2] = v.z; }
 
+const camOf = f => (mobile() && f.camM) || f.cam, lookOf = f => (mobile() && f.lookM) || f.look;
 function fit(k) {   // scale so the scene fills its free area of the screen
   const f = FORMS[k];
-  if (f.hero && !mobile()) return 1;
-  const d = Math.hypot(...f.cam), vh = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), vw = vh * camera.aspect;
-  const fw = mobile() ? .92 : (k === 5 ? .66 : .6), fh = mobile() ? (f.hero ? .24 : .42) : .86;
+  if (f.fixed || (f.hero && !mobile())) return 1;
+  const d = Math.hypot(...camOf(f)), vh = 2 * d * Math.tan(THREE.MathUtils.degToRad((f.fov || 40) / 2)), vw = vh * camera.aspect;
+  const fw = mobile() ? .9 : (k === 5 ? .66 : .56), fh = mobile() ? (f.hero ? .24 : .4) : .8;
   return Math.min(1.7, fw * vw / f.w, fh * vh / f.h);
 }
 
@@ -664,24 +760,24 @@ function formIndex() {
     const [top, h] = secBox[k];
     if (y < top + h || k === secs.length - 1) {
       const f = Math.min(Math.max((y - top) / h, 0), 1);
-      return k + (k < secs.length - 1 ? THREE.MathUtils.smoothstep(f, .55, 1) : 0);
+      return k + (k < secs.length - 1 ? sstep(f, .55, 1) : 0);
     }
   }
   return 0;
 }
 
-// pointer: repel + press-and-hold scatter
-const ndc = new THREE.Vector2(9, 9), ray = new THREE.Raycaster(), plane = new THREE.Plane(), hit = new THREE.Vector3();
-let pressing = false, scatter = 0;
-const par = { x: 0, y: 0 };
-addEventListener('pointermove', e => { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); par.x = ndc.x; par.y = ndc.y; });
-addEventListener('pointerdown', e => { if (!e.target.closest('a,button,input,.card,form')) { pressing = true; e.preventDefault(); } });   // preventDefault: no text selection while holding
-addEventListener('pointerup', () => pressing = false);
-addEventListener('pointercancel', () => pressing = false);
+// pointer / touch field (shared module): empty canvas space = the canvas itself or the gaps between cards
+const mainEl = document.querySelector('main');
+const field = window.DFC && DFC.pointerField ? DFC.pointerField(canvas, PT, { isEmpty: t => t === canvas || t === mainEl || (t.classList && t.classList.contains('ch')) })
+  : { update: () => ({ amount: 0 }), release() {} };
+const ndc = new THREE.Vector2(), ray = new THREE.Raycaster(), plane = new THREE.Plane(), hit = new THREE.Vector3();
+const par = { x: 0, y: 0 }, fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+if (fine && !reduce) addEventListener('pointermove', e => { par.x = e.clientX / innerWidth * 2 - 1; par.y = -(e.clientY / innerHeight) * 2 + 1; }, { passive: true });
 
-const look = new THREE.Vector3(), lookT = new THREE.Vector3(), camT = new THREE.Vector3(), camDir = new THREE.Vector3();
-const clock = new THREE.Clock(), lerp = THREE.MathUtils.lerp, sstep = THREE.MathUtils.smoothstep;
-let t = 0, vx = .5, vy = .5;
+const look = new THREE.Vector3(), lookT = new THREE.Vector3(), camT = new THREE.Vector3(), camDir = new THREE.Vector3(), cy0 = new THREE.Vector2();
+const clock = new THREE.Clock();
+let t = 0, vx = .5, vy = .5, sceneNow = 0, first = true;
+const MORPH_DIM = SC.morphDim ?? .35;
 
 function frame() {
   requestAnimationFrame(frame);
@@ -690,36 +786,54 @@ function frame() {
   if (!reduce) t += dt;
   const fi = formIndex(), a = Math.floor(fi), b = Math.min(a + 1, FORMS.length - 1), blend = fi - a;
   const A = FORMS[a], B = FORMS[b], e = sstep(blend, 0, 1);
+  if (Math.round(fi) !== sceneNow) { sceneNow = Math.round(fi); field.release(); }   // leaving a scene clears the interaction
 
   // camera + screen placement (view offset keeps each scene in its free half)
-  lookT.set(0, lerp(A.ly, B.ly, e), 0); look.lerp(lookT, .06);
-  camT.set(lerp(A.cam[0], B.cam[0], e) + par.x * .8, lerp(A.cam[1], B.cam[1], e) + par.y * .5, lerp(A.cam[2], B.cam[2], e)).add(look);
-  camera.position.lerp(camT, .05); camera.lookAt(look);
+  const LA = lookOf(A), LB = lookOf(B), CA = camOf(A), CB = camOf(B), kl = first ? 1 : 1 - Math.exp(-dt * 4), kc = first ? 1 : 1 - Math.exp(-dt * 3.2);
+  lookT.set(lerp(LA[0], LB[0], e), lerp(LA[1], LB[1], e), lerp(LA[2], LB[2], e)); look.lerp(lookT, kl);
+  camT.set(lerp(CA[0], CB[0], e) + par.x * .6, lerp(CA[1], CB[1], e) + par.y * .35, lerp(CA[2], CB[2], e)).add(look);
+  camera.position.lerp(camT, kc); camera.lookAt(look); first = false;
   const px = mobile() ? .5 : lerp(PX[a], PX[b], e), py = mobile() ? lerp(a === 0 ? .17 : .3, b === 0 ? .17 : .3, e) : lerp(PY[a], PY[b], e);
-  vx += (px - vx) * .06; vy += (py - vy) * .06;
+  const kv = 1 - Math.exp(-dt * 3.6); vx += (px - vx) * kv; vy += (py - vy) * kv;
+  const fov = lerp(A.fov || 40, B.fov || 40, e);   // the road scene opens the lens for a stronger vanishing point
+  if (Math.abs(fov - camera.fov) > .01) { camera.fov += (fov - camera.fov) * kc; mat.uniforms.uScale.value = projScale(); }
   camera.setViewOffset(innerWidth, innerHeight, (.5 - vx) * innerWidth, (.5 - vy) * innerHeight, innerWidth, innerHeight);
+  mat.uniforms.uFog.value.set(lerp(A.fog[0], B.fog[0], e), lerp(A.fog[1], B.fog[1], e));
 
-  camera.getWorldDirection(camDir); plane.setFromNormalAndCoplanarPoint(camDir, look);
-  ray.setFromCamera(ndc, camera); const hasHit = ray.ray.intersectPlane(plane, hit);
-  scatter += ((pressing ? 1 : 0) - scatter) * (pressing ? .08 : .05);
+  // pointer field -> a world-space radius measured on the plane the camera is looking at, so 150 CSS px stays 150 px
+  const F = field.update(dt), on = F.amount > .002;
+  let R = 0, R2 = 0, push = 0, cdx = 0, cdy = 0, cdz = 0;
+  if (on) {
+    camera.getWorldDirection(camDir); plane.setFromNormalAndCoplanarPoint(camDir, look);
+    ndc.set(F.x / innerWidth * 2 - 1, -(F.y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+    if (ray.ray.intersectPlane(plane, hit)) {
+      const dist = camera.position.distanceTo(look), wpp = 2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / innerHeight;
+      R = F.r * wpp; R2 = R * R; push = (PT.strength ?? .5) * R * F.amount; cdx = camDir.x; cdy = camDir.y; cdz = camDir.z;
+    }
+  }
+  const J = PT.jitter ?? .35;
 
   A.fill(bufA, sclA, t); if (b !== a) B.fill(bufB, sclB, t);
-  const sA = fit(a), sB = fit(b), lyA = A.ly, lyB = B.ly, P = b === a ? bufA : bufB, S = b === a ? sclA : sclB;
+  const sA = fit(a), sB = fit(b), yA = LA[1], yB = LB[1], P = b === a ? bufA : bufB, Sc = b === a ? sclA : sclB;
   mat.uniforms.uSize.value = lerp(A.size * sA, B.size * sB, e);
   for (let i = 0; i < N; i++) {
-    const lb = b === a ? 0 : sstep(blend * 1.4 - (i / N) * .4, 0, 1);   // staggered morph: figures assemble one after another
+    const lb = b === a ? 0 : sstep(blend * 1.4 - (i / N) * .4, 0, 1);   // staggered morph: the cast assembles first, the world follows
     const i3 = i * 3;
     // each scene is scaled around its own centre so it stays put while it grows or shrinks
     let x = lerp(bufA[i3] * sA, P[i3] * sB, lb);
-    let y = lerp(lyA + (bufA[i3 + 1] - lyA) * sA, lyB + (P[i3 + 1] - lyB) * sB, lb);
+    let y = lerp(yA + (bufA[i3 + 1] - yA) * sA, yB + (P[i3 + 1] - yB) * sB, lb);
     let z = lerp(bufA[i3 + 2] * sA, P[i3 + 2] * sB, lb);
-    if (scatter > .001) { x += dirs[i3] * scatter * 7; y += dirs[i3 + 1] * scatter * 7; z += dirs[i3 + 2] * scatter * 7; }
-    if (hasHit) {
-      const dx = x - hit.x, dy = y - hit.y, dz = z - hit.z, d = dx * dx + dy * dy + dz * dz;
-      if (d < 2.56 && d > 1e-6) { const dd = Math.sqrt(d), k = (1.6 - dd) / dd * .5; x += dx * k; y += dy * k; z += dz * k; }
+    if (R2) {   // repel inside a circle around the pointer, falling smoothly to zero at its edge
+      const dx = x - hit.x, dy = y - hit.y, dz = z - hit.z, al = dx * cdx + dy * cdy + dz * cdz;
+      const qx = dx - al * cdx, qy = dy - al * cdy, qz = dz - al * cdz, d2 = qx * qx + qy * qy + qz * qz;
+      if (d2 < R2 && d2 > 1e-10) {
+        const q = 1 - d2 / R2, f = q * q * push * (1 - J + 2 * J * SA[i]) / Math.sqrt(d2), tw = (SB[i] - .5) * J * 1.4;
+        const tx = cdy * qz - cdz * qy, ty = cdz * qx - cdx * qz, tz = cdx * qy - cdy * qx;   // a little swirl so the gap looks organic
+        x += (qx + tx * tw) * f; y += (qy + ty * tw) * f; z += (qz + tz * tw) * f;
+      }
     }
     POS[i3] = x; POS[i3 + 1] = y; POS[i3 + 2] = z;
-    SIZE[i] = lerp(sclA[i], S[i], lb) * (1 + scatter * .5);
+    SIZE[i] = lerp(sclA[i], Sc[i], lb) * (1 - MORPH_DIM * Math.sin(Math.PI * lb));   // dots dim through the handoff: a clean dissolve
   }
   geo.attributes.position.needsUpdate = true; geo.attributes.aSize.needsUpdate = true;
   renderer.render(scene, camera);

@@ -10,6 +10,50 @@
 <meta property="og:title" content="Dubai Fitness Challenge · Dune">
 <link rel="icon" href="../assets/media/logo.svg">
 <link href="../assets/fonts/e-dune.css" rel="stylesheet">
+<link href="../assets/shared/dfc.css" rel="stylesheet">
+
+<!-- ============================================================================
+     PAGE SETTINGS (Dune only). Edit here to tune this page; other concepts keep their own block.
+     register : header button destination (pending = 2027 registration not open yet)
+     calendar : closing 30-day calendar; set `day` (1-30) and `monthLabel` once dates are confirmed
+     pointer  : hover / touch scatter on the drifting sand
+     ============================================================================ -->
+<script>
+window.DFC_SETTINGS = {
+  page: 'dune',
+  theme: { ink: '#2a2420', dim: '#5e534b', bg: '#f1d3b8', surface: 'rgba(255,250,244,.55)', line: 'rgba(42,36,32,.14)',
+    accent: '#2a2420', 'on-accent': '#fff6ea', display: '"Sora",system-ui,sans-serif', font: '"Inter",system-ui,sans-serif', radius: '20px' },
+  register: {
+    href: 'https://www.dubaifitnesschallenge.com/en/',   // PENDING: swap for the 2027 registration URL when it is published
+    label: 'Register', pending: true,
+    note: '2027 registration is not open yet. Opens the official Dubai Fitness Challenge site for updates',
+  },
+  footer: {
+    title: 'See you soon',
+    line: 'Thirty days, thirty minutes a day. The 2027 events will be marked here as soon as their dates are confirmed.',
+    disclaimer: 'Dubai Fitness Challenge · Concept “Dune” · Not the official site',
+    officialHref: 'https://www.dubaifitnesschallenge.com/en/', officialLabel: 'Official site',
+  },
+  calendar: {
+    title: '30 days of movement', monthLabel: null, firstWeekday: null, days: 30,
+    pendingLabel: '2027 dates pending', tbcLabel: 'Date TBC', tbcText: 'Date to be confirmed for 2027',
+    hint: 'Choose an event to see where it takes place.',
+    events: [   // day: null until the campaign confirms it
+      { id: 'ride', label: 'Dubai Ride', short: 'Ride', day: null, venue: 'Sheikh Zayed Road', color: '#3d8fb8', href: 'https://www.dubaifitnesschallenge.com/en/dubai-ride' },
+      { id: 'run', label: 'Dubai Run', short: 'Run', day: null, venue: 'Sheikh Zayed Road', color: '#c0643c', href: 'https://www.dubaifitnesschallenge.com/en/dubai-run' },
+      { id: 'sup', label: 'Dubai Paddle', short: 'Paddle', day: null, venue: 'Hatta Dam', color: '#2f9a8f', href: 'https://www.dubaifitnesschallenge.com/en/dubai-sup' },
+      { id: 'yoga', label: 'Dubai Yoga', short: 'Yoga', day: null, venue: null, color: '#a0739c', href: 'https://www.dubaifitnesschallenge.com/en/dubai-yoga' },
+    ],
+  },
+  pointer: {
+    radiusDesktop: 160, radiusMobile: 90,   // CSS px on screen, the same at every depth
+    strength: .6, jitter: .4,
+    responseMs: 180, releaseMs: 460, stopMs: 160,
+    touch: true, reducedScale: 0,           // reduced motion: the sand stays still and ignores the pointer
+  },
+};
+</script>
+<script src="../assets/shared/dfc.js" defer></script>
 <script type="importmap">
 {"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}
 </script>
@@ -55,7 +99,9 @@ header .r{justify-self:end;font-weight:600}
 .cur.big{width:60px;height:60px;margin:-30px;background:rgba(42,36,32,.12)}
 @media (hover:none),(pointer:coarse){.cur{display:none}}
 
-main{position:relative;z-index:10}
+main{position:relative;z-index:10;touch-action:pan-y pinch-zoom}   /* horizontal drags on empty space stir the sand; vertical scroll stays native */
+.dfc-foot{background:rgba(241,211,184,.72);backdrop-filter:blur(14px)}
+.dfc-head h2{font-weight:200;letter-spacing:-.045em}
 .s{min-height:150vh;display:flex;align-items:center;padding:0 7vw;pointer-events:none}
 .s>*{pointer-events:auto}
 .s.r{justify-content:flex-end}
@@ -118,7 +164,7 @@ footer{position:relative;z-index:10;display:flex;justify-content:space-between;g
 <header>
   <a href="#top"><img src="../assets/media/logo.svg" alt="Dubai Fitness Challenge"></a>
   <nav aria-label="Main" id="nav"><a href="#ride">Ride</a><a href="#run">Run</a><a href="#sup">Paddle</a><a href="#yoga">Yoga</a><a href="#notify">2027</a></nav>
-  <a class="r" href="https://www.dubaifitnesschallenge.com/ar/" lang="ar">عربي</a>
+  <div class="r" data-dfc-actions><a href="https://www.dubaifitnesschallenge.com/ar/" lang="ar">عربي</a></div>
 </header>
 
 <main id="top">
@@ -126,7 +172,7 @@ footer{position:relative;z-index:10;display:flex;justify-content:space-between;g
     <div>
       <p class="k">Dubai Fitness Challenge · 2026 · Complete</p>
       <h1 class="split">Thirty days, <b>one horizon.</b></h1>
-      <p>Follow the route of the 2026 challenge across the sand. Four events, four lights on the horizon. Hold anywhere to call the wind.</p>
+      <p>Follow the route of the 2026 challenge across the sand. Four events, four lights on the horizon. Move through the sand to stir it.</p>
       <div class="hint k"><i></i>Scroll to set off</div>
     </div>
   </section>
@@ -320,10 +366,12 @@ const beacons = LABELS.map(([n, t, m], i) => {
   return { g, outer, core, ring, el, side: SIDE[i] };
 });
 
-// drifting sand
-const PN = mobile() ? 900 : 2200, pGeo = new THREE.BufferGeometry(), pPos = new Float32Array(PN * 3);
-for (let i = 0; i < PN; i++) { pPos[i * 3] = (Math.random() - .5) * 70; pPos[i * 3 + 1] = Math.random() * 12; pPos[i * 3 + 2] = (Math.random() - .5) * 70; }
-pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+// drifting sand: `base` drifts with the wind; `pPos` (what is drawn) = base + the pointer's push, so dust always settles back into the drift
+const PN = mobile() ? 900 : 2200, pGeo = new THREE.BufferGeometry(), pPos = new Float32Array(PN * 3), base = new Float32Array(PN * 3), SA = new Float32Array(PN), SB = new Float32Array(PN);
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // seeded: same dust every visit
+for (let i = 0; i < PN; i++) { base[i * 3] = (rnd() - .5) * 70; base[i * 3 + 1] = rnd() * 12; base[i * 3 + 2] = (rnd() - .5) * 70; SA[i] = rnd(); SB[i] = rnd(); }
+pPos.set(base);
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3).setUsage(THREE.DynamicDrawUsage));
 const pMat = new THREE.PointsMaterial({ color: '#fff4e4', size: .09, transparent: true, opacity: .55, depthWrite: false });
 const dust = new THREE.Points(pGeo, pMat); scene.add(dust);
 
@@ -351,14 +399,19 @@ function secIndex() {
   return 0;
 }
 
-const mouse = new THREE.Vector2(); let gust = 0, holding = false;
-addEventListener('pointermove', e => mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1));
-addEventListener('pointerdown', e => { if (!e.target.closest('a,button,input,.card,form')) { holding = true; e.preventDefault(); } });
-addEventListener('pointerup', () => holding = false); addEventListener('pointercancel', () => holding = false);
+const mouse = new THREE.Vector2();
+const fineP = matchMedia('(hover:hover) and (pointer:fine)').matches;   // camera sway follows a mouse only, never a finger
+if (fineP) addEventListener('pointermove', e => mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), { passive: true });
+
+// pointer / touch field (shared module): the sand scatters around the pointer over empty sky and dunes
+const mainEl = document.querySelector('main'), PT = (window.DFC_SETTINGS && DFC_SETTINGS.pointer) || {};
+const field = window.DFC && DFC.pointerField ? DFC.pointerField(canvas, PT, { isEmpty: el => el === canvas || el === mainEl || el === document.body || (el.classList && el.classList.contains('s')) })
+  : { update: () => ({ amount: 0 }), release() {} };
+const ndc = new THREE.Vector2(), ray = new THREE.Raycaster();
 
 const camPos = new THREE.Vector3(), look = new THREE.Vector3(), tmp = new THREE.Vector3(), cTop = new THREE.Color(), cHor = new THREE.Color(), c2 = new THREE.Color();
 const sky = document.getElementById('sky').style, sun = document.getElementById('sun');
-const clock = new THREE.Clock(); let t = 0, first = true, smoothP = 0;
+const clock = new THREE.Clock(); let t = 0, first = true, smoothP = 0, secNow = 0;
 placeBeacons(); addEventListener('load', placeBeacons);
 
 function frame() {
@@ -380,6 +433,7 @@ function frame() {
 
   // sky + fog colours per section
   const si = secIndex(), a = Math.floor(si), b = Math.min(a + 1, PAL.length - 1), e = si - a;
+  if (Math.round(si) !== secNow) { secNow = Math.round(si); field.release(); }   // leaving a section clears the scatter
   cTop.set(PAL[a][0]).lerp(c2.set(PAL[b][0]), e); cHor.set(PAL[a][1]).lerp(c2.set(PAL[b][1]), e);
   sky.setProperty('--top', '#' + cTop.getHexString()); sky.setProperty('--hor', '#' + cHor.getHexString());
   terrainMat.uniforms.uFog.value.copy(cHor).convertLinearToSRGB();
@@ -397,19 +451,38 @@ function frame() {
     bc.el.style.transform = `translate(${(tmp.x * .5 + .5) * innerWidth}px,${(-tmp.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`;
   });
 
-  // wind: sand drifts sideways; hold to raise a gust
-  gust += ((holding ? 1 : 0) - gust) * .05;
+  // wind: sand drifts sideways, steadily
   if (!reduce) {
-    const w = (2 + gust * 16) * dt, P = pGeo.attributes.position.array;
+    const w = 2 * dt;
     for (let i = 0; i < PN; i++) {
-      const i3 = i * 3; P[i3] += w * (1 + (i % 7) * .1); P[i3 + 1] += Math.sin(t + i) * .004 + gust * .01; P[i3 + 2] += w * .3;
-      if (P[i3] > 35) P[i3] -= 70; if (P[i3 + 2] > 35) P[i3 + 2] -= 70; if (P[i3 + 1] > 12) P[i3 + 1] = 0;
+      const i3 = i * 3; base[i3] += w * (1 + (i % 7) * .1); base[i3 + 1] += Math.sin(t + i) * .004; base[i3 + 2] += w * .3;
+      if (base[i3] > 35) base[i3] -= 70; if (base[i3 + 2] > 35) base[i3 + 2] -= 70; if (base[i3 + 1] > 12) base[i3 + 1] = 0;
     }
-    pGeo.attributes.position.needsUpdate = true;
   }
   dust.position.set(camera.position.x, H(camera.position.x, camera.position.z) - .5, camera.position.z - 20);
-  pMat.opacity = .45 + gust * .4;
-  camera.position.x += (Math.random() - .5) * gust * .06;
+  dust.updateMatrixWorld();
+
+  // pointer scatter: a circle of constant on-screen radius (its world size grows with each grain's depth), smooth falloff, seeded variation
+  const F = field.update(dt);
+  if (F.amount > .002) {
+    ndc.set(F.x / innerWidth * 2 - 1, -(F.y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+    const o = ray.ray.origin, d = ray.ray.direction, tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const ox = o.x - dust.position.x, oy = o.y - dust.position.y, oz = o.z - dust.position.z, S = PT.strength ?? .6, J = PT.jitter ?? .4;
+    for (let i = 0; i < PN; i++) {
+      const i3 = i * 3, vx = base[i3] - ox, vy = base[i3 + 1] - oy, vz = base[i3 + 2] - oz, al = vx * d.x + vy * d.y + vz * d.z;
+      let px = base[i3], py = base[i3 + 1], pz = base[i3 + 2];
+      if (al > .5) {
+        const qx = vx - al * d.x, qy = vy - al * d.y, qz = vz - al * d.z, d2 = qx * qx + qy * qy + qz * qz, R = F.r * 2 * al * tanH / innerHeight;
+        if (d2 < R * R && d2 > 1e-8) {
+          const q = 1 - d2 / (R * R), f = q * q * S * R * F.amount * (1 - J + 2 * J * SA[i]) / Math.sqrt(d2), tw = (SB[i] - .5) * J * 1.4;
+          const tx = d.y * qz - d.z * qy, ty = d.z * qx - d.x * qz, tz = d.x * qy - d.y * qx;   // a little swirl so the gap looks organic
+          px += (qx + tx * tw) * f; py += (qy + ty * tw) * f; pz += (qz + tz * tw) * f;
+        }
+      }
+      pPos[i3] = px; pPos[i3 + 1] = py; pPos[i3 + 2] = pz;
+    }
+  } else pPos.set(base);
+  pGeo.attributes.position.needsUpdate = true;
 
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
